@@ -1,0 +1,340 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Panda Go">
+<meta name="theme-color" content="#d71920">
+<meta name="description" content="Panda Go! Voice &amp; Tap — a voice-controlled ninja panda platformer with 120 levels. Shout to jump, yell SIU to attack!">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="icon" href="assets/icon-512.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="stylesheet" href="css/style.css">
+<title>Panda Go! Voice &amp; Tap</title>
+<meta name="claude:search" content="A Christmas side-scrolling ninja panda platformer with 120 levels in 12 snowy and hellish worlds, played by voice (talk to walk, shout to jump, yell SIU to attack) or by on-screen touch buttons. Jump over bottomless pits, throw shurikens and slash spiky satan-like demons, collect spinning items and celebrate with confetti. Similar to scream-to-jump voice games.">
+</head>
+<body>
+<canvas id="game" aria-label="Panda Go game"></canvas>
+<canvas id="fxOverlay" aria-hidden="true"></canvas>
+
+<!-- In-game controls -->
+<div id="hudButtons" class="hidden">
+  <button id="pauseBtn" class="roundBtn" aria-label="Pause">Ⅱ</button>
+  <button id="ghostBtn" class="roundBtn hidden" aria-label="Invisible">👻</button>
+</div>
+<div id="guide" class="hidden" aria-live="polite">
+  <div class="gHead"><b id="gTitle"></b><button id="gClose" aria-label="Close">✕</button></div>
+  <div class="gDemo"><div class="gGround a"></div><div class="gPit"></div><div class="gGround b"></div><span class="gShout">HAAA!</span><img id="gPanda" src="assets/dash.png" alt=""></div>
+  <ol id="gSteps"></ol>
+  <div class="gFoot"><span id="gTag"></span><span id="gTime"></span></div>
+  <div class="gBar"><i id="gFill"></i></div>
+</div>
+<div id="touchControls" class="hidden">
+  <div class="padL">
+    <button id="ctlLeft" class="ctl" aria-label="Left">◀</button>
+    <button id="ctlRight" class="ctl" aria-label="Right">▶</button>
+    <button id="ctlRun" class="ctl run" aria-label="Run">🏃<small data-i="run">RUN</small></button>
+  </div>
+  <div class="padR">
+    <button id="ctlSiu" class="ctl siu" aria-label="SIUUU attack">SIUUU!</button>
+    <button id="ctlJump" class="ctl jump" aria-label="Jump">⤒<small data-i="jumpW">JUMP</small></button>
+  </div>
+</div>
+<div id="rotateHint" class="hidden"></div>
+
+<!-- Home (first greeting screen, Scream-to-Hero style: hero in the middle, big PLAY, shop & modes around) -->
+<section id="splash" class="screen home">
+  <div class="homeTop">
+    <div class="topL">
+      <button id="profileChip" class="chip"><span id="profileIcon">👤</span> <span id="playerName"></span></button>
+      <button id="homeStreak" class="chip fireChip">🔥 <b id="homeStreakN">0</b></button>
+      <button id="homeTotal" class="chip totalChip">🏆 <b id="homeTotalN">0</b> <small id="homeRank"></small></button>
+    </div>
+    <div class="topR">
+      <button id="splashRate" class="chip rateChip">⭐ <span data-i="rate"></span></button>
+      <button id="splashCoins" class="coinChip">🪙 0</button>
+      <button id="splashSettings" class="iconBtn" aria-label="Settings">⚙️</button>
+    </div>
+  </div>
+  <div class="homeMid">
+    <div class="homeSide">
+      <button id="splashShop" class="bigIcon shop"><i>🛒</i><span data-i="shop"></span><em id="shopBadge" class="hidden">🎁 $0.99</em></button>
+      <button id="splashNoAds" class="bigIcon noads"><i>🚫</i><span data-i="quickNoAds"></span><em id="noAdsPrice">$2.99</em></button>
+    </div>
+    <div class="homeCenter">
+      <div class="logoWrap"><img src="assets/title_logo.png" class="titleLogo" alt="Panda Go! Voice &amp; Tap"><span class="xmasTag">❄ XMAS ❄</span></div>
+      <img src="assets/hero_panda.png" id="homeHero" class="hero bounce" alt="">
+      <p class="tagline" data-i="tagline"></p>
+      <p id="seasonChip" class="seasonChip hidden"></p>
+      <button id="startBtn" class="btn primary big pulse playBtn">▶ <span data-i="play"></span></button>
+    </div>
+    <div class="homeSide">
+      <button id="splashEndless" class="bigIcon endless"><i>♾️</i><span data-i="endless"></span><em id="endLock">🔒</em></button>
+      <button id="splashRank" class="bigIcon rank"><i>🏆</i><span data-i="leaderboard"></span></button>
+    </div>
+  </div>
+  <div class="homeBot">
+    <label class="langSel">🌐 <select id="langSel" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="it">Italiano</option><option value="da">Dansk</option><option value="sv">Svenska</option><option value="nb">Norsk</option><option value="fi">Suomi</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="hi">हिन्दी</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文（台灣）</option><option value="ur">اردو</option><option value="ms">Bahasa Melayu</option><option value="id">Bahasa Indonesia</option><option value="vi">Tiếng Việt</option></select></label>
+    <p class="ver">v64 · 120 levels · Xmas event · © 2026 Le Lam Son</p>
+  </div>
+</section>
+
+<!-- Game Center sign-in (App Store build: Game Center accounts only) -->
+<section id="gcGate" class="screen hidden">
+  <div class="panel">
+    <img src="assets/ready.png" class="mini" alt="">
+    <h2 data-i="gcGateTitle"></h2>
+    <p class="bigmsg" data-i="gcGateBody"></p>
+    <button id="gcSignBtn" class="btn primary big">🎮 <span data-i="gcSignIn"></span></button>
+    <p id="gcGateMsg" class="small msg"></p>
+    <button id="gcGateBack" class="btn" data-i="home"></button>
+  </div>
+</section>
+
+<!-- Account -->
+<section id="account" class="screen hidden">
+  <div class="panel">
+    <img src="assets/idle.png" class="mini" alt="">
+    <h2 data-i="accountTitle"></h2>
+    <button id="guestBtn" class="btn primary big" data-i="guest"></button>
+    <p class="small" data-i="guestInfo"></p>
+    <div class="codeRow">
+      <input id="codeInput" type="text" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" maxlength="24">
+      <button id="codeBtn" class="btn dark" data-i="enter"></button>
+    </div>
+    <p id="accountMsg" class="small msg"></p>
+  </div>
+</section>
+
+<!-- Control mode -->
+<section id="modeSel" class="screen hidden">
+  <div class="panel wide">
+    <h2 data-i="modeTitle"></h2>
+    <div class="modeCards">
+      <button id="modeVoice" class="modeCard">
+        <img src="assets/yell.png" alt=""><b>🎤 <span data-i="voice"></span></b><span class="desc" data-i="voiceDesc"></span><span class="desc tri" data-i="tripleVoice"></span><span class="desc micAllow" data-i="micAllow"></span>
+      </button>
+      <button id="modeTap" class="modeCard">
+        <img src="assets/jumpatk.png" alt=""><b>👆 <span data-i="tap"></span></b><span class="desc" data-i="tapDesc"></span><span class="desc tri" data-i="tripleTap"></span>
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- Voice calibration -->
+<section id="calib" class="screen hidden">
+  <div class="panel">
+    <h2 data-i="calibTitle"></h2>
+    <img id="calibPanda" src="assets/yell.png" class="mini" alt="">
+    <p class="micAllow" data-i="micAllowFull"></p>
+    <p id="calibMsg" class="bigmsg"></p>
+    <div class="meter"><div id="calibBar"></div><i id="mMove"></i><i id="mShout"></i></div>
+    <div class="liveRow"><span id="lvWalk" data-i="walk"></span><span id="lvJump" data-i="jumpW"></span><span id="lvSiu" data-i="siu"></span></div>
+    <div class="btnRow">
+      <button id="calibStart" class="btn primary" data-i="calibStart"></button>
+      <button id="calibSkip" class="btn" data-i="calibSkip"></button>
+      <button id="calibOk" class="btn primary hidden" data-i="calibOk"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Level map -->
+<section id="map" class="screen hidden">
+  <div class="panel wide mapPanel">
+    <div class="mapHead">
+      <span id="accBadge" class="badge"></span>
+      <span id="streakBadge" class="badge fire"></span>
+      <span id="starBadge" class="badge star"></span>
+      <button id="modeToggle" class="badge btnBadge"></button>
+      <button id="mapCoins" class="badge coin btnBadge">🪙 0</button>
+      <button id="mapShop" class="badge btnBadge shopB">🛒 <span data-i="shop"></span></button>
+      <button id="mapEndless" class="badge btnBadge endB"><span data-i="endlessBtn"></span></button>
+    </div>
+    <div class="worldBar">
+      <button id="worldPrev" class="wNav" aria-label="Previous world">◀</button>
+      <div class="wMid"><h2 id="worldName"></h2><span id="worldStars"></span><div id="worldDots"></div></div>
+      <button id="worldNext" class="wNav" aria-label="Next world">▶</button>
+    </div>
+    <div id="levelGrid" class="levelGrid"></div>
+    <div class="btnRow">
+      <button id="recordsBtn" class="btn" data-i="records"></button>
+      <button id="dailyBtn" class="btn dark" data-i="daily"></button>
+      <button id="settingsBtn" class="btn" data-i="settings"></button>
+      <button id="accountBtn" class="btn" data-i="switchAcc"></button>
+      <button id="homeBtn" class="btn red">🏠 <span data-i="home"></span></button>
+    </div>
+  </div>
+</section>
+
+<!-- Pause -->
+<section id="pauseScr" class="screen hidden">
+  <div class="panel wide pausePanel">
+    <div class="pauseMain">
+    <img src="assets/stance.png" class="mini" alt="">
+    <h2 data-i="pause"></h2>
+    <div class="btnCol">
+      <button id="resumeBtn" class="btn primary big" data-i="resume"></button>
+      <button id="restartBtn" class="btn" data-i="restart"></button>
+      <button id="pSettingsBtn" class="btn" data-i="settings"></button>
+      <button id="mapBtn" class="btn" data-i="map"></button>
+      <button id="pHomeBtn" class="btn">🏠 <span data-i="home"></span></button>
+    </div>
+    </div>
+    <!-- Spend saved rewards (coins + chest items) on shuriken, health or an extra life — like Duolingo's heart refill -->
+    <div id="pxBox" class="pxBox">
+      <div class="pxHead"><b data-i="pxTitle"></b><span id="pxCoins" class="coinChip">🪙 0</span></div>
+      <div id="pxStreaks" class="pxStreaks"></div>
+      <div id="pxList" class="pxList"></div>
+      <p class="pxNote" data-i="pxNote"></p>
+    </div>
+  </div>
+</section>
+
+<!-- Level clear (Duolingo-style celebration) -->
+<section id="clearScr" class="screen hidden">
+  <div class="panel celebrate">
+    <img id="clearPanda" src="assets/cheer.png" class="hero small jumpy" alt="">
+    <h1 data-i="clear"></h1>
+    <div id="starRow" class="starRow"><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
+    <div id="starReq" class="starReq"></div>
+    <div class="rateRow"><span id="clearGrade" class="grade">A</span><div><div class="scoreBig" id="clearScore">0</div><small class="rateLbl"><span data-i="ratingW"></span> / 1000</small></div></div>
+    <div id="clearParts" class="parts"></div>
+    <div id="clearTotal" class="totalLine"></div>
+    <div id="clearAssist" class="assistNote hidden" data-i="assistedNote"></div>
+    <div class="statGrid" id="clearStats"></div>
+    <div class="btnCol">
+      <button id="nextBtn" class="btn primary big" data-i="next"></button>
+      <div class="btnRow">
+        <button id="shareBtn" class="btn red" data-i="share"></button>
+        <button id="replayBtn" class="btn" data-i="replay"></button>
+        <button id="clearMapBtn" class="btn" data-i="map"></button>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Game over -->
+<section id="overScr" class="screen hidden">
+  <div class="panel sad">
+    <img src="assets/defeated.png" class="hero small" alt="">
+    <h1 id="overTitle" data-i="gameOver"></h1>
+    <p id="overTip" class="bigmsg"></p>
+    <div class="statGrid" id="overStats"></div>
+    <div id="contBox" class="contBox hidden">
+      <b data-i="continueTitle"></b>
+      <div class="btnRow"><button id="contFree" class="btn primary"></button><button id="contAd" class="btn red"></button><button id="contCoins" class="btn dark"></button></div>
+    </div>
+    <div class="btnCol">
+      <button id="retryBtn" class="btn primary big" data-i="retry"></button>
+      <button id="overShareBtn" class="btn red hidden" data-i="share"></button>
+      <button id="overMapBtn" class="btn" data-i="map"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Shop (Scream-to-Hero style: premium, boosters, skins, powers) -->
+<section id="shopScr" class="screen hidden">
+  <div class="panel wide shopPanel">
+    <div class="shopHead">
+      <h2>🛒 <span data-i="shop"></span></h2>
+      <span id="shopCoins" class="coinChip">🪙 0</span>
+      <button id="shopClose" class="xBtn" aria-label="Close">✕</button>
+    </div>
+    <div class="tabs" role="tablist">
+      <button class="tab" data-tab="premium" data-i="tabPremium"></button>
+      <button class="tab" data-tab="items" data-i="tabItems"></button>
+      <button class="tab" data-tab="skins" data-i="tabSkins"></button>
+      <button class="tab" data-tab="features" data-i="tabFeatures"></button>
+    </div>
+    <div id="shopList" class="shopList"></div>
+    <p id="shopNote" class="small shopNote"></p>
+    <div class="btnRow shopFoot">
+      <button id="freeCoinsBtn" class="btn dark hidden"></button>
+      <button id="restoreBtn" class="btn" data-i="restore"></button>
+    </div>
+  </div>
+</section>
+
+<!-- Generic info (records / daily) -->
+<section id="infoScr" class="screen hidden">
+  <div class="panel">
+    <img id="infoImg" src="assets/happy.png" class="mini" alt="">
+    <h2 id="infoTitle"></h2>
+    <p id="infoBody" class="pre"></p>
+    <button id="infoClose" class="btn primary" data-i="close"></button>
+  </div>
+</section>
+
+<!-- Settings -->
+<section id="settingsScr" class="screen hidden">
+  <div class="panel">
+    <h2 data-i="settings"></h2>
+    <div class="setRow"><span data-i="sfx"></span><button id="setSfx" class="toggle"></button></div>
+    <div class="setRow"><span data-i="music"></span><button id="setMusic" class="toggle"></button></div>
+    <div class="setRow"><span data-i="vibe"></span><button id="setVibe" class="toggle"></button></div>
+    <div class="setRow"><span data-i="lang"></span><span><button class="langBtn" data-lang="en">EN</button><button class="langBtn" data-lang="fr">FR</button><button class="langBtn" data-lang="de">DE</button><button class="langBtn" data-lang="es">ES</button><button class="langBtn" data-lang="pt">PT</button><button class="langBtn" data-lang="nl">NL</button><button class="langBtn" data-lang="it">IT</button><button class="langBtn" data-lang="da">DA</button><button class="langBtn" data-lang="sv">SV</button><button class="langBtn" data-lang="nb">NO</button><button class="langBtn" data-lang="fi">FI</button><button class="langBtn" data-lang="ja">日本語</button><button class="langBtn" data-lang="ko">한국어</button><button class="langBtn" data-lang="hi">हिन्दी</button><button class="langBtn" data-lang="zh-CN">简中</button><button class="langBtn" data-lang="zh-TW">繁中</button><button class="langBtn" data-lang="ur">اردو</button><button class="langBtn" data-lang="ms">MS</button><button class="langBtn" data-lang="id">ID</button><button class="langBtn" data-lang="vi">VI</button></span></div>
+    <div class="setRow col"><span data-i="sens"></span><input id="setSens" type="range" min="0.5" max="1.8" step="0.05"></div>
+    <p class="small aboutRow"><span data-i="authorW"></span>: <b>Le Lam Son</b> · <a href="mailto:sonll@outlook.com">sonll@outlook.com</a></p>
+    <div class="btnCol">
+      <button id="recalibBtn" class="btn dark" data-i="recalib"></button>
+      <button id="settingsClose" class="btn primary" data-i="close"></button>
+    </div>
+  </div>
+</section>
+
+<!-- v50: microphone pre-ask / denied help (mic only — no speech recognition) -->
+<div id="micPop" class="rewardPop hidden" role="dialog" aria-modal="true">
+  <div class="rwCard micCard">
+    <div id="micIcon" class="rwIcon">🎤</div>
+    <h2 id="micTitle"></h2>
+    <p id="micBody"></p>
+    <button id="micYes" class="btn primary big"></button>
+    <button id="micTap" class="btn big"></button>
+  </div>
+</div>
+
+<!-- Reward pop-up: level milestones, treasure chests, daily streak (Duolingo style) -->
+<div id="rewardPop" class="rewardPop hidden" role="dialog" aria-modal="true">
+  <div class="rwCard">
+    <div class="rwRays"></div>
+    <div id="rwIcon" class="rwIcon">💰</div>
+    <h2 id="rwTitle"></h2>
+    <p id="rwBody"></p>
+    <div id="rwWeek" class="rwWeek"></div>
+    <div id="rwPrize" class="rwPrize"></div>
+    <button id="rwClaim" class="btn primary big pulse" data-i="claim"></button>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<script>
+/* Offline support for Home-Screen installs (HTTPS or localhost only; not inside the iOS app or an embedded frame). */
+(function () { try {
+  if ('serviceWorker' in navigator && !window.PANDA_NATIVE_APP && window.top === window.self && (location.protocol === 'https:' || location.hostname === 'localhost'))
+    addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () { }); });
+} catch (e) { } })();
+</script>
+<script src="js/config.js"></script>
+<script src="js/i18n.js"></script>
+<script src="js/i18n_eu.js"></script>
+<script src="js/i18n_asia.js"></script>
+<script src="js/i18n_more.js"></script>
+<script src="js/i18n_shop.js"></script>
+<script src="js/i18n_nord.js"></script>
+<script src="js/i18n_world.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/voice.js"></script>
+<script src="js/levels.js"></script>
+<script src="js/art.js"></script>
+<script src="js/fx.js"></script>
+<script src="js/game.js"></script>
+<script src="js/wild.js"></script>
+<script src="js/story.js"></script>
+<script src="js/ui.js"></script>
+</body>
+</html>

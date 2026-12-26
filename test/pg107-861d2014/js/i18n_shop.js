@@ -1,0 +1,411 @@
+/* Panda Go — Shop, Endless and Continue strings (6 languages). Missing keys fall back to English. */
+(function () {
+  'use strict';
+  const S = PYI18n.S;
+  const add = (l, o) => { S[l] = Object.assign(S[l] || {}, o); };
+
+  add('en', {
+    shop: 'SHOP', coinsW: 'coins', tabPremium: 'PREMIUM', tabItems: 'BOOSTERS', tabSkins: 'SKINS', tabFeatures: 'POWERS',
+    buy: 'BUY', owned: 'OWNED', equip: 'USE', equipped: 'IN USE', restore: 'Restore purchases', restored: 'Purchases restored',
+    iapOnlyApp: '📱 iOS app only', notEnough: 'Not enough coins!', bought: 'Purchased!', haveN: 'You have: {n}', free: 'FREE', bestValue: 'BEST VALUE',
+    freeCoins: '🎬 Free coins (+{n})', freeCoinsLeft: '{n} left today', adFail: 'No ad available right now. Try again later.', adLoading: 'Loading…',
+    endless: 'ENDLESS', stageW: 'Stage', endlessOver: 'ENDLESS RUN OVER', bestStage: 'Best stage', endlessLocked: 'Endless mode is in the Shop 🛒',
+    endlessBtn: '♾ ENDLESS', endlessNew: '🏆 New endless record!', endlessNext: 'Stage {n} cleared!',
+    p_vip: 'VIP PASS', p_vip_d: 'No ads + Endless + Double coins + Gold headband + 2000 coins',
+    p_noads: 'NO ADS', p_noads_d: 'Remove all ads forever + 1 free continue each level',
+    p_endless: 'ENDLESS MODE', p_endless_d: 'Infinite stages, rising difficulty, chase your best stage',
+    p_double: 'DOUBLE COINS', p_double_d: 'Earn ×2 coins in every level, forever',
+    p_coins1500: '1,500 COINS', p_coins8000: '8,000 COINS', p_coins_d: 'Spend on boosters, skins and powers',
+    i_heart: 'EXTRA HEART', i_heart_d: '+1 heart · use it from PAUSE',
+    i_ammo: 'SHURIKEN PACK', i_ammo_d: '+10 shuriken · use it from PAUSE',
+    i_armor: 'RED ARMOR', i_armor_d: 'Absorbs hits for 12 seconds',
+    i_shield: 'SPIKE SHIELD', i_shield_d: 'Blocks bullets for 10 seconds',
+    i_sword: 'SAMURAI KATANA', i_sword_d: 'Close-range katana slash (≈3× Panda’s width) · use from PAUSE',
+    s_red: 'Classic Red', s_blue: 'Ice Blue', s_green: 'Pine Green', s_purple: 'Shadow Purple', s_pink: 'Candy Pink', s_gold: 'Golden Legend',
+    f_snow: 'SNOW TRAIL', f_fire: 'FIRE TRAIL', f_rainbow: 'RAINBOW TRAIL', f_trail_d: 'Leave a glowing trail when you run',
+    autoBoost: 'Use my boosters at level start', boostUsed: 'Boosters on: {s}',
+    continueTitle: 'CONTINUE?', continueAd: '🎬 Watch ad: +1 ❤', continueCoins: 'Continue · {n} 🪙', continueFree: '⭐ Free continue', coinsEarned: '+{n} 🪙',
+    adBreak: 'Short ad break…', vip: 'VIP', webNote: 'Real-money purchases are only in the iOS app. Coins work everywhere.',
+  });
+
+  add('vi', {
+    shop: 'CỬA HÀNG', coinsW: 'xu', tabPremium: 'CAO CẤP', tabItems: 'VẬT PHẨM', tabSkins: 'TRANG PHỤC', tabFeatures: 'TÍNH NĂNG',
+    buy: 'MUA', owned: 'ĐÃ CÓ', equip: 'DÙNG', equipped: 'ĐANG DÙNG', restore: 'Khôi phục giao dịch', restored: 'Đã khôi phục giao dịch',
+    iapOnlyApp: '📱 Chỉ có trong app iOS', notEnough: 'Không đủ xu!', bought: 'Đã mua!', haveN: 'Đang có: {n}', free: 'MIỄN PHÍ', bestValue: 'LỜI NHẤT',
+    freeCoins: '🎬 Xu miễn phí (+{n})', freeCoinsLeft: 'Còn {n} lượt hôm nay', adFail: 'Chưa có quảng cáo. Thử lại sau nhé.', adLoading: 'Đang tải…',
+    endless: 'VÔ TẬN', stageW: 'Chặng', endlessOver: 'HẾT LƯỢT VÔ TẬN', bestStage: 'Chặng cao nhất', endlessLocked: 'Chế độ Vô tận có trong Cửa hàng 🛒',
+    endlessBtn: '♾ VÔ TẬN', endlessNew: '🏆 Kỷ lục vô tận mới!', endlessNext: 'Qua chặng {n}!',
+    p_vip: 'GÓI VIP', p_vip_d: 'Không quảng cáo + Vô tận + Nhân đôi xu + Băng đô vàng + 2000 xu',
+    p_noads: 'KHÔNG QUẢNG CÁO', p_noads_d: 'Tắt mọi quảng cáo vĩnh viễn + 1 lượt hồi sinh miễn phí mỗi màn',
+    p_endless: 'CHẾ ĐỘ VÔ TẬN', p_endless_d: 'Chặng vô hạn, càng chơi càng khó, phá kỷ lục của bạn',
+    p_double: 'NHÂN ĐÔI XU', p_double_d: 'Nhận ×2 xu ở mọi màn, vĩnh viễn',
+    p_coins1500: '1.500 XU', p_coins8000: '8.000 XU', p_coins_d: 'Dùng mua vật phẩm, trang phục, tính năng',
+    i_heart: 'THÊM TIM', i_heart_d: '+1 tim · dùng khi TẠM DỪNG',
+    i_ammo: 'GÓI PHI TIÊU', i_ammo_d: '+10 phi tiêu · dùng khi TẠM DỪNG',
+    i_armor: 'GIÁP ĐỎ', i_armor_d: 'Chịu đòn trong 12 giây',
+    i_shield: 'KHIÊN GAI', i_shield_d: 'Chặn đạn trong 10 giây',
+    i_sword: 'KATANA SAMURAI', i_sword_d: 'Chém katana cận chiến (≈3 lần thân Panda) · dùng khi TẠM DỪNG',
+    s_red: 'Đỏ cổ điển', s_blue: 'Xanh băng', s_green: 'Xanh thông', s_purple: 'Tím bóng đêm', s_pink: 'Hồng kẹo', s_gold: 'Huyền thoại Vàng',
+    f_snow: 'VỆT TUYẾT', f_fire: 'VỆT LỬA', f_rainbow: 'VỆT CẦU VỒNG', f_trail_d: 'Để lại vệt sáng khi chạy',
+    autoBoost: 'Tự dùng vật phẩm khi vào màn', boostUsed: 'Đã dùng: {s}',
+    continueTitle: 'CHƠI TIẾP?', continueAd: '🎬 Xem quảng cáo: +1 ❤', continueCoins: 'Chơi tiếp · {n} 🪙', continueFree: '⭐ Hồi sinh miễn phí', coinsEarned: '+{n} 🪙',
+    adBreak: 'Quảng cáo ngắn…', vip: 'VIP', webNote: 'Mua bằng tiền thật chỉ có trong app iOS. Xu dùng được ở mọi nơi.',
+  });
+
+  add('es', {
+    shop: 'TIENDA', coinsW: 'monedas', tabPremium: 'PREMIUM', tabItems: 'POTENCIADORES', tabSkins: 'ASPECTOS', tabFeatures: 'PODERES',
+    buy: 'COMPRAR', owned: 'TUYO', equip: 'USAR', equipped: 'EN USO', restore: 'Restaurar compras', restored: 'Compras restauradas',
+    iapOnlyApp: '📱 Solo en la app iOS', notEnough: '¡Monedas insuficientes!', bought: '¡Comprado!', haveN: 'Tienes: {n}', free: 'GRATIS', bestValue: 'MEJOR OFERTA',
+    freeCoins: '🎬 Monedas gratis (+{n})', freeCoinsLeft: 'Quedan {n} hoy', adFail: 'No hay anuncios ahora. Inténtalo luego.', adLoading: 'Cargando…',
+    endless: 'INFINITO', stageW: 'Etapa', endlessOver: 'FIN DEL MODO INFINITO', bestStage: 'Mejor etapa', endlessLocked: 'El modo Infinito está en la Tienda 🛒',
+    endlessBtn: '♾ INFINITO', endlessNew: '🏆 ¡Nuevo récord infinito!', endlessNext: '¡Etapa {n} superada!',
+    p_vip: 'PASE VIP', p_vip_d: 'Sin anuncios + Infinito + Monedas ×2 + Cinta dorada + 2000 monedas',
+    p_noads: 'SIN ANUNCIOS', p_noads_d: 'Quita los anuncios para siempre + 1 continuación gratis por nivel',
+    p_endless: 'MODO INFINITO', p_endless_d: 'Etapas sin fin, cada vez más difíciles',
+    p_double: 'MONEDAS ×2', p_double_d: 'Gana el doble de monedas para siempre',
+    p_coins1500: '1.500 MONEDAS', p_coins8000: '8.000 MONEDAS', p_coins_d: 'Para potenciadores, aspectos y poderes',
+    i_heart: 'CORAZÓN EXTRA', i_heart_d: '+1 corazón · úsalo en PAUSA',
+    i_ammo: 'PAQUETE DE SHURIKEN', i_ammo_d: '+10 shuriken · úsalo en PAUSA',
+    i_armor: 'ARMADURA ROJA', i_armor_d: 'Absorbe golpes durante 12 s',
+    i_shield: 'ESCUDO DE PÚAS', i_shield_d: 'Bloquea balas durante 10 s',
+    i_sword: 'KATANA SAMURÁI', i_sword_d: 'Tajo de katana cuerpo a cuerpo · úsalo en PAUSA',
+    s_red: 'Rojo clásico', s_blue: 'Azul hielo', s_green: 'Verde pino', s_purple: 'Púrpura sombra', s_pink: 'Rosa caramelo', s_gold: 'Leyenda dorada',
+    f_snow: 'ESTELA DE NIEVE', f_fire: 'ESTELA DE FUEGO', f_rainbow: 'ESTELA ARCOÍRIS', f_trail_d: 'Deja una estela brillante al correr',
+    autoBoost: 'Usar mis potenciadores al empezar', boostUsed: 'Activados: {s}',
+    continueTitle: '¿CONTINUAR?', continueAd: '🎬 Ver anuncio: +1 ❤', continueCoins: 'Continuar · {n} 🪙', continueFree: '⭐ Continuar gratis', coinsEarned: '+{n} 🪙',
+    adBreak: 'Pausa publicitaria…', vip: 'VIP', webNote: 'Las compras con dinero real solo están en la app iOS. Las monedas funcionan en todas partes.',
+  });
+
+  add('fr', {
+    shop: 'BOUTIQUE', coinsW: 'pièces', tabPremium: 'PREMIUM', tabItems: 'BONUS', tabSkins: 'TENUES', tabFeatures: 'POUVOIRS',
+    buy: 'ACHETER', owned: 'ACQUIS', equip: 'UTILISER', equipped: 'ACTIF', restore: 'Restaurer les achats', restored: 'Achats restaurés',
+    iapOnlyApp: '📱 App iOS uniquement', notEnough: 'Pas assez de pièces !', bought: 'Acheté !', haveN: 'Tu as : {n}', free: 'GRATUIT', bestValue: 'MEILLEUR PRIX',
+    freeCoins: '🎬 Pièces gratuites (+{n})', freeCoinsLeft: 'Encore {n} aujourd’hui', adFail: 'Pas de pub pour le moment. Réessaie plus tard.', adLoading: 'Chargement…',
+    endless: 'INFINI', stageW: 'Étape', endlessOver: 'FIN DU MODE INFINI', bestStage: 'Meilleure étape', endlessLocked: 'Le mode Infini est dans la Boutique 🛒',
+    endlessBtn: '♾ INFINI', endlessNew: '🏆 Nouveau record infini !', endlessNext: 'Étape {n} réussie !',
+    p_vip: 'PASS VIP', p_vip_d: 'Sans pub + Infini + Pièces ×2 + Bandeau doré + 2000 pièces',
+    p_noads: 'SANS PUB', p_noads_d: 'Supprime les pubs pour toujours + 1 reprise gratuite par niveau',
+    p_endless: 'MODE INFINI', p_endless_d: 'Étapes sans fin, de plus en plus dures',
+    p_double: 'PIÈCES ×2', p_double_d: 'Gagne deux fois plus de pièces, pour toujours',
+    p_coins1500: '1 500 PIÈCES', p_coins8000: '8 000 PIÈCES', p_coins_d: 'Pour les bonus, tenues et pouvoirs',
+    i_heart: 'CŒUR BONUS', i_heart_d: '+1 cœur · à utiliser en PAUSE',
+    i_ammo: 'PACK DE SHURIKENS', i_ammo_d: '+10 shurikens · à utiliser en PAUSE',
+    i_armor: 'ARMURE ROUGE', i_armor_d: 'Encaisse les coups pendant 12 s',
+    i_shield: 'BOUCLIER À PICS', i_shield_d: 'Bloque les tirs pendant 10 s',
+    i_sword: 'KATANA DE SAMOURAÏ', i_sword_d: 'Entaille de katana au corps à corps · à utiliser en PAUSE',
+    s_red: 'Rouge classique', s_blue: 'Bleu glace', s_green: 'Vert sapin', s_purple: 'Violet ombre', s_pink: 'Rose bonbon', s_gold: 'Légende dorée',
+    f_snow: 'TRAÎNÉE DE NEIGE', f_fire: 'TRAÎNÉE DE FEU', f_rainbow: 'TRAÎNÉE ARC-EN-CIEL', f_trail_d: 'Laisse une traînée lumineuse en courant',
+    autoBoost: 'Utiliser mes bonus au départ', boostUsed: 'Activés : {s}',
+    continueTitle: 'CONTINUER ?', continueAd: '🎬 Voir une pub : +1 ❤', continueCoins: 'Continuer · {n} 🪙', continueFree: '⭐ Reprise gratuite', coinsEarned: '+{n} 🪙',
+    adBreak: 'Courte pub…', vip: 'VIP', webNote: 'Les achats en argent réel sont seulement dans l’app iOS. Les pièces marchent partout.',
+  });
+
+  add('de', {
+    shop: 'SHOP', coinsW: 'Münzen', tabPremium: 'PREMIUM', tabItems: 'BOOSTER', tabSkins: 'OUTFITS', tabFeatures: 'KRÄFTE',
+    buy: 'KAUFEN', owned: 'GEKAUFT', equip: 'NUTZEN', equipped: 'AKTIV', restore: 'Käufe wiederherstellen', restored: 'Käufe wiederhergestellt',
+    iapOnlyApp: '📱 Nur in der iOS-App', notEnough: 'Nicht genug Münzen!', bought: 'Gekauft!', haveN: 'Du hast: {n}', free: 'GRATIS', bestValue: 'BESTER WERT',
+    freeCoins: '🎬 Gratis-Münzen (+{n})', freeCoinsLeft: 'Heute noch {n}', adFail: 'Gerade keine Werbung verfügbar. Später erneut.', adLoading: 'Lädt…',
+    endless: 'ENDLOS', stageW: 'Etappe', endlessOver: 'ENDLOS-LAUF VORBEI', bestStage: 'Beste Etappe', endlessLocked: 'Der Endlos-Modus ist im Shop 🛒',
+    endlessBtn: '♾ ENDLOS', endlessNew: '🏆 Neuer Endlos-Rekord!', endlessNext: 'Etappe {n} geschafft!',
+    p_vip: 'VIP-PASS', p_vip_d: 'Keine Werbung + Endlos + Münzen ×2 + Goldenes Stirnband + 2000 Münzen',
+    p_noads: 'KEINE WERBUNG', p_noads_d: 'Werbung für immer weg + 1 Gratis-Fortsetzung pro Level',
+    p_endless: 'ENDLOS-MODUS', p_endless_d: 'Endlose Etappen, immer schwerer',
+    p_double: 'MÜNZEN ×2', p_double_d: 'Doppelte Münzen in jedem Level, für immer',
+    p_coins1500: '1.500 MÜNZEN', p_coins8000: '8.000 MÜNZEN', p_coins_d: 'Für Booster, Outfits und Kräfte',
+    i_heart: 'EXTRA-HERZ', i_heart_d: '+1 Herz · in der PAUSE nutzen',
+    i_ammo: 'SHURIKEN-PAKET', i_ammo_d: '+10 Shuriken · in der PAUSE nutzen',
+    i_armor: 'ROTE RÜSTUNG', i_armor_d: 'Schluckt Treffer für 12 s',
+    i_shield: 'STACHELSCHILD', i_shield_d: 'Blockt Schüsse für 10 s',
+    i_sword: 'SAMURAI-KATANA', i_sword_d: 'Katana-Nahkampfhieb · in der PAUSE nutzen',
+    s_red: 'Klassisch Rot', s_blue: 'Eisblau', s_green: 'Tannengrün', s_purple: 'Schattenlila', s_pink: 'Bonbonrosa', s_gold: 'Goldene Legende',
+    f_snow: 'SCHNEESPUR', f_fire: 'FEUERSPUR', f_rainbow: 'REGENBOGENSPUR', f_trail_d: 'Hinterlasse beim Rennen eine leuchtende Spur',
+    autoBoost: 'Meine Booster zum Start nutzen', boostUsed: 'Aktiv: {s}',
+    continueTitle: 'WEITERSPIELEN?', continueAd: '🎬 Werbung ansehen: +1 ❤', continueCoins: 'Weiter · {n} 🪙', continueFree: '⭐ Gratis weiter', coinsEarned: '+{n} 🪙',
+    adBreak: 'Kurze Werbepause…', vip: 'VIP', webNote: 'Echtgeld-Käufe gibt es nur in der iOS-App. Münzen funktionieren überall.',
+  });
+
+  add('pt', {
+    shop: 'LOJA', coinsW: 'moedas', tabPremium: 'PREMIUM', tabItems: 'REFORÇOS', tabSkins: 'VISUAIS', tabFeatures: 'PODERES',
+    buy: 'COMPRAR', owned: 'SEU', equip: 'USAR', equipped: 'EM USO', restore: 'Restaurar compras', restored: 'Compras restauradas',
+    iapOnlyApp: '📱 Só no app iOS', notEnough: 'Moedas insuficientes!', bought: 'Comprado!', haveN: 'Você tem: {n}', free: 'GRÁTIS', bestValue: 'MELHOR OFERTA',
+    freeCoins: '🎬 Moedas grátis (+{n})', freeCoinsLeft: 'Restam {n} hoje', adFail: 'Nenhum anúncio agora. Tente mais tarde.', adLoading: 'Carregando…',
+    endless: 'INFINITO', stageW: 'Etapa', endlessOver: 'FIM DO MODO INFINITO', bestStage: 'Melhor etapa', endlessLocked: 'O modo Infinito está na Loja 🛒',
+    endlessBtn: '♾ INFINITO', endlessNew: '🏆 Novo recorde infinito!', endlessNext: 'Etapa {n} concluída!',
+    p_vip: 'PASSE VIP', p_vip_d: 'Sem anúncios + Infinito + Moedas ×2 + Faixa dourada + 2000 moedas',
+    p_noads: 'SEM ANÚNCIOS', p_noads_d: 'Remove anúncios para sempre + 1 continuação grátis por fase',
+    p_endless: 'MODO INFINITO', p_endless_d: 'Etapas sem fim, cada vez mais difíceis',
+    p_double: 'MOEDAS ×2', p_double_d: 'Ganhe o dobro de moedas para sempre',
+    p_coins1500: '1.500 MOEDAS', p_coins8000: '8.000 MOEDAS', p_coins_d: 'Para reforços, visuais e poderes',
+    i_heart: 'CORAÇÃO EXTRA', i_heart_d: '+1 coração · use na PAUSA',
+    i_ammo: 'PACOTE DE SHURIKENS', i_ammo_d: '+10 shurikens · use na PAUSA',
+    i_armor: 'ARMADURA VERMELHA', i_armor_d: 'Absorve golpes por 12 s',
+    i_shield: 'ESCUDO DE ESPINHOS', i_shield_d: 'Bloqueia tiros por 10 s',
+    i_sword: 'KATANA SAMURAI', i_sword_d: 'Corte de katana corpo a corpo · use na PAUSA',
+    s_red: 'Vermelho clássico', s_blue: 'Azul gelo', s_green: 'Verde pinheiro', s_purple: 'Roxo sombra', s_pink: 'Rosa doce', s_gold: 'Lenda dourada',
+    f_snow: 'RASTRO DE NEVE', f_fire: 'RASTRO DE FOGO', f_rainbow: 'RASTRO ARCO-ÍRIS', f_trail_d: 'Deixe um rastro brilhante ao correr',
+    autoBoost: 'Usar meus reforços no início', boostUsed: 'Ativados: {s}',
+    continueTitle: 'CONTINUAR?', continueAd: '🎬 Ver anúncio: +1 ❤', continueCoins: 'Continuar · {n} 🪙', continueFree: '⭐ Continuar grátis', coinsEarned: '+{n} 🪙',
+    adBreak: 'Pausa para anúncio…', vip: 'VIP', webNote: 'Compras com dinheiro real só no app iOS. As moedas funcionam em todo lugar.',
+  });
+
+  /* v40b: $0.99 products, Home screen, Game Center */
+  const more = {
+    en: { home: 'HOME', play: 'PLAY', p_coins2000: '2,000 COINS', p_boosters: 'BOOSTER BOX', p_boosters_d: '3 of every booster (hearts, shuriken, armor, shield, sword)',
+      p_skins: 'STYLE PACK', p_skins_d: 'Unlock all 5 headbands + all 3 trails forever', inPack: 'in Style Pack', leaderboard: 'RANKING',
+      gcHello: '🎮 Signed in with Game Center: {n}', rate: 'RATE', rateWeb: '⭐ You can rate Panda Go on the App Store once the iOS app is out. Thank you!', guestName: 'Guest', quickNoAds: 'NO ADS' },
+    vi: { home: 'TRANG CHỦ', play: 'CHƠI', p_coins2000: '2.000 XU', p_boosters: 'HỘP VẬT PHẨM', p_boosters_d: 'Mỗi loại vật phẩm 3 cái (tim, phi tiêu, giáp, khiên, kiếm)',
+      p_skins: 'GÓI PHONG CÁCH', p_skins_d: 'Mở khoá vĩnh viễn 5 băng đô + 3 vệt sáng', inPack: 'có trong Gói phong cách', leaderboard: 'XẾP HẠNG',
+      gcHello: '🎮 Đã đăng nhập Game Center: {n}', rate: 'ĐÁNH GIÁ', rateWeb: '⭐ Bạn có thể chấm sao Panda Go trên App Store khi app iOS phát hành. Cảm ơn bạn!', guestName: 'Khách', quickNoAds: 'KHÔNG QC', map: 'CHỌN MÀN' },
+    es: { home: 'INICIO', play: 'JUGAR', p_coins2000: '2.000 MONEDAS', p_boosters: 'CAJA DE POTENCIADORES', p_boosters_d: '3 de cada potenciador (corazón, shuriken, armadura, escudo, espada)',
+      p_skins: 'PACK DE ESTILO', p_skins_d: 'Desbloquea las 5 cintas y las 3 estelas para siempre', inPack: 'en el Pack de estilo', leaderboard: 'RANKING',
+      gcHello: '🎮 Sesión de Game Center: {n}', rate: 'VALORAR', rateWeb: '⭐ Podrás valorar Panda Go en el App Store cuando salga la app de iOS. ¡Gracias!', guestName: 'Invitado', quickNoAds: 'SIN ANUNCIOS' },
+    fr: { home: 'ACCUEIL', play: 'JOUER', p_coins2000: '2 000 PIÈCES', p_boosters: 'COFFRET DE BONUS', p_boosters_d: '3 de chaque bonus (cœur, shuriken, armure, bouclier, épée)',
+      p_skins: 'PACK STYLE', p_skins_d: 'Débloque les 5 bandeaux et les 3 traînées pour toujours', inPack: 'dans le Pack style', leaderboard: 'CLASSEMENT',
+      gcHello: '🎮 Connecté à Game Center : {n}', rate: 'NOTER', rateWeb: '⭐ Tu pourras noter Panda Go sur l’App Store dès la sortie de l’app iOS. Merci !', guestName: 'Invité', quickNoAds: 'SANS PUB' },
+    de: { home: 'START', play: 'SPIELEN', p_coins2000: '2.000 MÜNZEN', p_boosters: 'BOOSTER-BOX', p_boosters_d: 'Je 3 von jedem Booster (Herz, Shuriken, Rüstung, Schild, Schwert)',
+      p_skins: 'STYLE-PAKET', p_skins_d: 'Alle 5 Stirnbänder + alle 3 Spuren für immer', inPack: 'im Style-Paket', leaderboard: 'RANGLISTE',
+      gcHello: '🎮 Bei Game Center angemeldet: {n}', rate: 'BEWERTEN', rateWeb: '⭐ Sobald die iOS-App erscheint, kannst du Panda Go im App Store bewerten. Danke!', guestName: 'Gast', quickNoAds: 'OHNE WERBUNG' },
+    pt: { home: 'INÍCIO', play: 'JOGAR', p_coins2000: '2.000 MOEDAS', p_boosters: 'CAIXA DE REFORÇOS', p_boosters_d: '3 de cada reforço (coração, shuriken, armadura, escudo, espada)',
+      p_skins: 'PACOTE DE ESTILO', p_skins_d: 'Desbloqueie as 5 faixas e os 3 rastros para sempre', inPack: 'no Pacote de estilo', leaderboard: 'RANKING',
+      gcHello: '🎮 Conectado ao Game Center: {n}', rate: 'AVALIAR', rateWeb: '⭐ Você poderá avaliar o Panda Go na App Store quando o app iOS sair. Obrigado!', guestName: 'Convidado', quickNoAds: 'SEM ANÚNCIOS' },
+  };
+  for (const l in more) add(l, more[l]);
+  S.en.map = 'LEVELS';
+
+  /* v41: milestone coins, treasure chests, daily streak */
+  const rw = {
+    en: { claim: 'CLAIM!', milestoneTitle: 'MILESTONE REWARD!', milestoneBody: 'Level {n} conquered — a mountain of gold!', endlessMilestone: 'STAGE {n}! +{c} 🪙',
+      chest_wood: 'WOODEN CHEST', chest_silver: 'SILVER CHEST', chest_gold: 'GOLDEN CHEST', chest_diamond: 'DIAMOND CHEST', chest_legend: 'LEGENDARY CHEST',
+      chestBody: '{n} items in a row without getting hit!', chestsW: 'Chests',
+      streakTitle: '{n}-DAY STREAK!', streakBody: 'You played Panda Go {n} days in a row. Keep the fire burning!',
+      streakSoon: 'Play {k} more day(s) in a row to unlock streak rewards!', streakKeep: '🔥 Play today to keep your {n}-day streak!', streakBest: 'Best: {n} days',
+      dailyCoins: '+{n} 🪙 daily mission' },
+    vi: { claim: 'NHẬN!', milestoneTitle: 'THƯỞNG CỘT MỐC!', milestoneBody: 'Chinh phục màn {n} — cả núi vàng cho bạn!', endlessMilestone: 'CHẶNG {n}! +{c} 🪙',
+      chest_wood: 'RƯƠNG GỖ', chest_silver: 'RƯƠNG BẠC', chest_gold: 'RƯƠNG VÀNG', chest_diamond: 'RƯƠNG KIM CƯƠNG', chest_legend: 'RƯƠNG HUYỀN THOẠI',
+      chestBody: 'Nhặt liên tiếp {n} vật phẩm mà không bị trúng đòn!', chestsW: 'Rương',
+      streakTitle: 'CHUỖI {n} NGÀY!', streakBody: 'Bạn đã chơi Panda Go {n} ngày liên tiếp. Giữ lửa nhé!',
+      streakSoon: 'Chơi thêm {k} ngày liên tiếp để mở thưởng chuỗi!', streakKeep: '🔥 Chơi hôm nay để giữ chuỗi {n} ngày!', streakBest: 'Kỷ lục: {n} ngày',
+      dailyCoins: '+{n} 🪙 nhiệm vụ ngày' },
+    es: { claim: '¡RECOGER!', milestoneTitle: '¡PREMIO DE HITO!', milestoneBody: '¡Nivel {n} conquistado: una montaña de oro!', endlessMilestone: '¡ETAPA {n}! +{c} 🪙',
+      chest_wood: 'COFRE DE MADERA', chest_silver: 'COFRE DE PLATA', chest_gold: 'COFRE DE ORO', chest_diamond: 'COFRE DE DIAMANTE', chest_legend: 'COFRE LEGENDARIO',
+      chestBody: '¡{n} objetos seguidos sin recibir golpes!', chestsW: 'Cofres',
+      streakTitle: '¡RACHA DE {n} DÍAS!', streakBody: 'Has jugado Panda Go {n} días seguidos. ¡Mantén el fuego!',
+      streakSoon: '¡Juega {k} día(s) más seguidos para desbloquear premios de racha!', streakKeep: '🔥 ¡Juega hoy para mantener tu racha de {n} días!', streakBest: 'Récord: {n} días',
+      dailyCoins: '+{n} 🪙 misión diaria' },
+    fr: { claim: 'RÉCUPÉRER !', milestoneTitle: 'RÉCOMPENSE D’ÉTAPE !', milestoneBody: 'Niveau {n} conquis : une montagne d’or !', endlessMilestone: 'ÉTAPE {n} ! +{c} 🪙',
+      chest_wood: 'COFFRE EN BOIS', chest_silver: 'COFFRE D’ARGENT', chest_gold: 'COFFRE EN OR', chest_diamond: 'COFFRE DE DIAMANT', chest_legend: 'COFFRE LÉGENDAIRE',
+      chestBody: '{n} objets d’affilée sans être touché !', chestsW: 'Coffres',
+      streakTitle: 'SÉRIE DE {n} JOURS !', streakBody: 'Tu as joué à Panda Go {n} jours d’affilée. Garde la flamme !',
+      streakSoon: 'Joue encore {k} jour(s) d’affilée pour débloquer les récompenses de série !', streakKeep: '🔥 Joue aujourd’hui pour garder ta série de {n} jours !', streakBest: 'Record : {n} jours',
+      dailyCoins: '+{n} 🪙 mission du jour' },
+    de: { claim: 'ABHOLEN!', milestoneTitle: 'MEILENSTEIN-BELOHNUNG!', milestoneBody: 'Level {n} geschafft – ein Berg aus Gold!', endlessMilestone: 'ETAPPE {n}! +{c} 🪙',
+      chest_wood: 'HOLZTRUHE', chest_silver: 'SILBERTRUHE', chest_gold: 'GOLDTRUHE', chest_diamond: 'DIAMANTTRUHE', chest_legend: 'LEGENDÄRE TRUHE',
+      chestBody: '{n} Items in Folge, ohne getroffen zu werden!', chestsW: 'Truhen',
+      streakTitle: '{n}-TAGE-SERIE!', streakBody: 'Du hast Panda Go {n} Tage in Folge gespielt. Halte das Feuer am Brennen!',
+      streakSoon: 'Spiele noch {k} Tag(e) in Folge für Serien-Belohnungen!', streakKeep: '🔥 Spiel heute, um deine {n}-Tage-Serie zu halten!', streakBest: 'Rekord: {n} Tage',
+      dailyCoins: '+{n} 🪙 Tagesmission' },
+    pt: { claim: 'PEGAR!', milestoneTitle: 'PRÊMIO DE MARCO!', milestoneBody: 'Fase {n} conquistada — uma montanha de ouro!', endlessMilestone: 'ETAPA {n}! +{c} 🪙',
+      chest_wood: 'BAÚ DE MADEIRA', chest_silver: 'BAÚ DE PRATA', chest_gold: 'BAÚ DE OURO', chest_diamond: 'BAÚ DE DIAMANTE', chest_legend: 'BAÚ LENDÁRIO',
+      chestBody: '{n} itens seguidos sem levar dano!', chestsW: 'Baús',
+      streakTitle: 'SEQUÊNCIA DE {n} DIAS!', streakBody: 'Você jogou Panda Go {n} dias seguidos. Mantenha o fogo aceso!',
+      streakSoon: 'Jogue mais {k} dia(s) seguidos para liberar prêmios de sequência!', streakKeep: '🔥 Jogue hoje para manter sua sequência de {n} dias!', streakBest: 'Recorde: {n} dias',
+      dailyCoins: '+{n} 🪙 missão diária' },
+  };
+  for (const l in rw) add(l, rw[l]);
+
+  /* v42: pause-menu exchange of saved rewards */
+  const px = {
+    en: { pxTitle: 'USE YOUR REWARDS', pxNote: 'Coins, chests and streaks are kept between levels. Health, lives and weapons are not.',
+      pxStreaks: '🎁 Chest {a}/{b} · 🔥 Streak {d} days', pxUse: 'USE ×{n}', pxFull: 'FULL', pxMax: 'MAX',
+      px_heal: 'Heal 1 heart', px_heal_d: 'Refill one lost heart', px_life: 'Extra life', px_life_d: '+1 heart slot (max 2 per level)',
+      px_ammo: 'Shuriken', px_ammo_d: '+5 (coins) · +10 (pack)', px_armor: 'Red armor', px_armor_d: 'From your chests', px_shield: 'Spike shield', px_shield_d: 'From your chests',
+      px_katana: 'Samurai katana', px_katana_d: 'Close-range slash · from your chests' },
+    vi: { pxTitle: 'ĐỔI PHẦN THƯỞNG', pxNote: 'Xu, rương và chuỗi được giữ qua các màn. Máu, mạng và vũ khí thì không.',
+      pxStreaks: '🎁 Rương {a}/{b} · 🔥 Chuỗi {d} ngày', pxUse: 'DÙNG ×{n}', pxFull: 'ĐẦY', pxMax: 'TỐI ĐA',
+      px_heal: 'Hồi 1 máu', px_heal_d: 'Hồi lại 1 tim đã mất', px_life: 'Thêm 1 mạng', px_life_d: '+1 ô tim (tối đa 2 lần mỗi màn)',
+      px_ammo: 'Phi tiêu', px_ammo_d: '+5 (xu) · +10 (gói)', px_armor: 'Giáp đỏ', px_armor_d: 'Từ rương của bạn', px_shield: 'Khiên gai', px_shield_d: 'Từ rương của bạn',
+      px_katana: 'Katana samurai', px_katana_d: 'Chém cận chiến · từ rương của bạn' },
+    es: { pxTitle: 'USA TUS PREMIOS', pxNote: 'Monedas, cofres y rachas se guardan entre niveles. Salud, vidas y armas no.',
+      pxStreaks: '🎁 Cofre {a}/{b} · 🔥 Racha {d} días', pxUse: 'USAR ×{n}', pxFull: 'LLENO', pxMax: 'MÁX',
+      px_heal: 'Curar 1 corazón', px_heal_d: 'Recupera un corazón perdido', px_life: 'Vida extra', px_life_d: '+1 corazón (máx. 2 por nivel)',
+      px_ammo: 'Shuriken', px_ammo_d: '+5 (monedas) · +10 (paquete)', px_armor: 'Armadura roja', px_armor_d: 'De tus cofres', px_shield: 'Escudo de púas', px_shield_d: 'De tus cofres',
+      px_katana: 'Katana samurái', px_katana_d: 'Tajo cuerpo a cuerpo · de tus cofres' },
+    fr: { pxTitle: 'UTILISE TES RÉCOMPENSES', pxNote: 'Pièces, coffres et séries sont gardés entre les niveaux. Santé, vies et armes non.',
+      pxStreaks: '🎁 Coffre {a}/{b} · 🔥 Série {d} jours', pxUse: 'UTILISER ×{n}', pxFull: 'PLEIN', pxMax: 'MAX',
+      px_heal: 'Soigner 1 cœur', px_heal_d: 'Récupère un cœur perdu', px_life: 'Vie en plus', px_life_d: '+1 cœur (max 2 par niveau)',
+      px_ammo: 'Shurikens', px_ammo_d: '+5 (pièces) · +10 (pack)', px_armor: 'Armure rouge', px_armor_d: 'De tes coffres', px_shield: 'Bouclier à pics', px_shield_d: 'De tes coffres',
+      px_katana: 'Katana de samouraï', px_katana_d: 'Entaille au corps à corps · de tes coffres' },
+    de: { pxTitle: 'BELOHNUNGEN NUTZEN', pxNote: 'Münzen, Truhen und Serien bleiben zwischen Levels erhalten. Gesundheit, Leben und Waffen nicht.',
+      pxStreaks: '🎁 Truhe {a}/{b} · 🔥 Serie {d} Tage', pxUse: 'NUTZEN ×{n}', pxFull: 'VOLL', pxMax: 'MAX',
+      px_heal: '1 Herz heilen', px_heal_d: 'Ein verlorenes Herz zurück', px_life: 'Extraleben', px_life_d: '+1 Herzplatz (max. 2 pro Level)',
+      px_ammo: 'Shuriken', px_ammo_d: '+5 (Münzen) · +10 (Paket)', px_armor: 'Rote Rüstung', px_armor_d: 'Aus deinen Truhen', px_shield: 'Stachelschild', px_shield_d: 'Aus deinen Truhen',
+      px_katana: 'Samurai-Katana', px_katana_d: 'Nahkampf-Hieb · aus deinen Truhen' },
+    pt: { pxTitle: 'USE SEUS PRÊMIOS', pxNote: 'Moedas, baús e sequências ficam entre as fases. Vida, corações e armas não.',
+      pxStreaks: '🎁 Baú {a}/{b} · 🔥 Sequência {d} dias', pxUse: 'USAR ×{n}', pxFull: 'CHEIO', pxMax: 'MÁX',
+      px_heal: 'Curar 1 coração', px_heal_d: 'Recupera um coração perdido', px_life: 'Vida extra', px_life_d: '+1 coração (máx. 2 por fase)',
+      px_ammo: 'Shurikens', px_ammo_d: '+5 (moedas) · +10 (pacote)', px_armor: 'Armadura vermelha', px_armor_d: 'Dos seus baús', px_shield: 'Escudo de espinhos', px_shield_d: 'Dos seus baús',
+      px_katana: 'Katana samurai', px_katana_d: 'Corte corpo a corpo · dos seus baús' },
+  };
+  for (const l in px) add(l, px[l]);
+  /* v43: fair rating (0–1000 / level), totals per mode, rank titles, Xmas season countdown */
+  const rt = {
+    en: { ratingW: 'RATING', totalW: 'TOTAL', matchScore: 'Match points', newRating: '🏆 New best rating!',
+      part_kills: 'Demons', part_lives: 'Own hearts', part_speed: 'Speed', part_combo: 'Combo', part_skill: 'Skill',
+      assistedNote: 'Assisted run: bought hearts, continues and boosters never score · no Perfect / 3rd star',
+      rank0: 'Rookie', rank1: 'Ninja', rank2: 'Samurai', rank3: 'Shogun', rank4: 'Legend', rank5: 'Panda God',
+      nextRank: '{n} pts to {r}', topRank: 'Top rank reached!', totalLine: '🏆 {m} TOTAL {t} · {r}',
+      seasonLeft: '🎄 Xmas season: {d} days left — climb the leaderboard!', seasonLast: '🎄 Last day of the Xmas season!',
+      recordsTotals: '\n🏆 Total VOICE: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Endless VOICE: stage {ev} · TAP: stage {et}',
+      shareRate: '{g} rank · {r}/1000 on Level {l} ({m}) in Panda Go! 🐼🔥 My {m} total: {t} ({k}). Can you beat me? #PandaGo #SIUUU #VoiceAndTap',
+      fairHint: 'Same 1000-point scale in Voice & Tap · separate leaderboards' },
+    vi: { ratingW: 'ĐIỂM XẾP HẠNG', totalW: 'TỔNG', matchScore: 'Điểm trận', newRating: '🏆 Kỷ lục xếp hạng mới!',
+      part_kills: 'Diệt quỷ', part_lives: 'Tim tự giữ', part_speed: 'Tốc độ', part_combo: 'Combo', part_skill: 'Kỹ năng',
+      assistedNote: 'Có dùng trợ giúp: tim mua, hồi sinh và vật phẩm không được tính điểm · mất Hoàn hảo / sao thứ 3',
+      rank0: 'Tân binh', rank1: 'Ninja', rank2: 'Samurai', rank3: 'Shogun', rank4: 'Huyền thoại', rank5: 'Thần Panda',
+      nextRank: 'Còn {n} điểm lên {r}', topRank: 'Đã đạt hạng cao nhất!', totalLine: '🏆 TỔNG {m} {t} · {r}',
+      seasonLeft: '🎄 Mùa Xmas còn {d} ngày — leo bảng xếp hạng ngay!', seasonLast: '🎄 Ngày cuối của mùa Xmas!',
+      recordsTotals: '\n🏆 Tổng VOICE: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Vô tận VOICE: chặng {ev} · TAP: chặng {et}',
+      shareRate: 'Hạng {g} · {r}/1000 ở Màn {l} ({m}) trong Panda Go! 🐼🔥 Tổng {m} của mình: {t} ({k}). Bạn vượt được không? #PandaGo #SIUUU #VoiceAndTap',
+      fairHint: 'Cùng thang 1000 điểm cho Voice & Tap · bảng xếp hạng riêng' },
+    es: { ratingW: 'PUNTUACIÓN', totalW: 'TOTAL', matchScore: 'Puntos de partida', newRating: '🏆 ¡Nueva mejor puntuación!',
+      part_kills: 'Demonios', part_lives: 'Corazones propios', part_speed: 'Velocidad', part_combo: 'Combo', part_skill: 'Técnica',
+      assistedNote: 'Partida asistida: corazones comprados, continuaciones y potenciadores no puntúan · sin Perfecto / 3.ª estrella',
+      rank0: 'Novato', rank1: 'Ninja', rank2: 'Samurái', rank3: 'Shogun', rank4: 'Leyenda', rank5: 'Dios Panda',
+      nextRank: 'Faltan {n} pts para {r}', topRank: '¡Rango máximo!', totalLine: '🏆 TOTAL {m} {t} · {r}',
+      seasonLeft: '🎄 Temporada navideña: ¡quedan {d} días! Sube en la clasificación', seasonLast: '🎄 ¡Último día de la temporada navideña!',
+      recordsTotals: '\n🏆 Total VOZ: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Infinito VOZ: etapa {ev} · TAP: etapa {et}',
+      shareRate: '¡Rango {g} · {r}/1000 en el Nivel {l} ({m}) de Panda Go! 🐼🔥 Mi total {m}: {t} ({k}). ¿Me superas? #PandaGo #SIUUU #VoiceAndTap',
+      fairHint: 'Misma escala de 1000 puntos en Voz y Tap · clasificaciones separadas' },
+    fr: { ratingW: 'NOTE', totalW: 'TOTAL', matchScore: 'Points de la partie', newRating: '🏆 Nouvelle meilleure note !',
+      part_kills: 'Démons', part_lives: 'Cœurs gardés', part_speed: 'Vitesse', part_combo: 'Combo', part_skill: 'Technique',
+      assistedNote: 'Partie assistée : cœurs achetés, continues et bonus ne rapportent rien · pas de Parfait / 3e étoile',
+      rank0: 'Recrue', rank1: 'Ninja', rank2: 'Samouraï', rank3: 'Shogun', rank4: 'Légende', rank5: 'Dieu Panda',
+      nextRank: 'Encore {n} pts pour {r}', topRank: 'Rang maximum atteint !', totalLine: '🏆 TOTAL {m} {t} · {r}',
+      seasonLeft: '🎄 Saison de Noël : plus que {d} jours — grimpe au classement !', seasonLast: '🎄 Dernier jour de la saison de Noël !',
+      recordsTotals: '\n🏆 Total VOIX : {v} ({rv}) · TAP : {t} ({rtap})\n♾ Infini VOIX : étape {ev} · TAP : étape {et}',
+      shareRate: 'Rang {g} · {r}/1000 au Niveau {l} ({m}) dans Panda Go ! 🐼🔥 Mon total {m} : {t} ({k}). Tu me bats ? #PandaGo #SIUUU #VoiceAndTap',
+      fairHint: 'Même barème sur 1000 en Voix et Tap · classements séparés' },
+    de: { ratingW: 'WERTUNG', totalW: 'GESAMT', matchScore: 'Spielpunkte', newRating: '🏆 Neue Bestwertung!',
+      part_kills: 'Dämonen', part_lives: 'Eigene Herzen', part_speed: 'Tempo', part_combo: 'Combo', part_skill: 'Technik',
+      assistedNote: 'Mit Hilfe gespielt: gekaufte Herzen, Fortsetzungen und Booster zählen nicht · kein Perfekt / 3. Stern',
+      rank0: 'Anfänger', rank1: 'Ninja', rank2: 'Samurai', rank3: 'Shogun', rank4: 'Legende', rank5: 'Panda-Gott',
+      nextRank: 'Noch {n} Pkt. bis {r}', topRank: 'Höchster Rang erreicht!', totalLine: '🏆 GESAMT {m} {t} · {r}',
+      seasonLeft: '🎄 Weihnachtssaison: noch {d} Tage — steig in der Rangliste auf!', seasonLast: '🎄 Letzter Tag der Weihnachtssaison!',
+      recordsTotals: '\n🏆 Gesamt STIMME: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Endlos STIMME: Etappe {ev} · TAP: Etappe {et}',
+      shareRate: 'Rang {g} · {r}/1000 in Level {l} ({m}) in Panda Go! 🐼🔥 Mein {m}-Gesamt: {t} ({k}). Schaffst du mehr? #PandaGo #SIUUU #VoiceAndTap',
+      fairHint: 'Gleiche 1000-Punkte-Skala für Stimme & Tap · getrennte Ranglisten' },
+    pt: { ratingW: 'NOTA', totalW: 'TOTAL', matchScore: 'Pontos da partida', newRating: '🏆 Nova melhor nota!',
+      part_kills: 'Demônios', part_lives: 'Corações próprios', part_speed: 'Velocidade', part_combo: 'Combo', part_skill: 'Técnica',
+      assistedNote: 'Partida com ajuda: corações comprados, continues e boosters não pontuam · sem Perfeito / 3ª estrela',
+      rank0: 'Novato', rank1: 'Ninja', rank2: 'Samurai', rank3: 'Shogun', rank4: 'Lenda', rank5: 'Deus Panda',
+      nextRank: 'Faltam {n} pts para {r}', topRank: 'Rank máximo!', totalLine: '🏆 TOTAL {m} {t} · {r}',
+      seasonLeft: '🎄 Temporada de Natal: faltam {d} dias — suba no ranking!', seasonLast: '🎄 Último dia da temporada de Natal!',
+      recordsTotals: '\n🏆 Total VOZ: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Infinito VOZ: etapa {ev} · TAP: etapa {et}',
+      shareRate: 'Rank {g} · {r}/1000 na Fase {l} ({m}) do Panda Go! 🐼🔥 Meu total {m}: {t} ({k}). Consegue me vencer? #PandaGo #SIUUU #VoiceAndTap',
+      fairHint: 'Mesma escala de 1000 pontos em Voz e Tap · rankings separados' },
+  };
+  for (const l in rt) add(l, rt[l]);
+  /* v45: Game Center–only accounts in the App Store build */
+  const gc = {
+    en: { gcGateTitle: 'SIGN IN WITH GAME CENTER', gcGateBody: 'Panda Go saves your progress, coins and leaderboard rank with your Game Center account.', gcSignIn: 'Sign in', gcGateHint: 'iOS did not show the sign-in sheet. Open Settings ▸ Game Center, sign in, then come back to Panda Go.' },
+    vi: { gcGateTitle: 'ĐĂNG NHẬP GAME CENTER', gcGateBody: 'Panda Go lưu tiến trình, xu và thứ hạng của bạn bằng tài khoản Game Center.', gcSignIn: 'Đăng nhập', gcGateHint: 'iOS không hiện bảng đăng nhập. Vào Cài đặt ▸ Game Center, đăng nhập rồi quay lại Panda Go.' },
+    es: { gcGateTitle: 'INICIA SESIÓN EN GAME CENTER', gcGateBody: 'Panda Go guarda tu progreso, monedas y puesto en la clasificación con tu cuenta de Game Center.', gcSignIn: 'Iniciar sesión', gcGateHint: 'iOS no mostró la ventana de inicio de sesión. Abre Ajustes ▸ Game Center, inicia sesión y vuelve a Panda Go.' },
+    fr: { gcGateTitle: 'CONNEXION GAME CENTER', gcGateBody: 'Panda Go enregistre ta progression, tes pièces et ton classement avec ton compte Game Center.', gcSignIn: 'Se connecter', gcGateHint: 'iOS n’a pas affiché la fenêtre de connexion. Ouvre Réglages ▸ Game Center, connecte-toi, puis reviens dans Panda Go.' },
+    de: { gcGateTitle: 'MIT GAME CENTER ANMELDEN', gcGateBody: 'Panda Go speichert Fortschritt, Münzen und Ranglistenplatz mit deinem Game-Center-Konto.', gcSignIn: 'Anmelden', gcGateHint: 'iOS hat das Anmeldefenster nicht gezeigt. Öffne Einstellungen ▸ Game Center, melde dich an und kehre zu Panda Go zurück.' },
+    pt: { gcGateTitle: 'ENTRE COM O GAME CENTER', gcGateBody: 'Panda Go salva seu progresso, moedas e posição no ranking com sua conta do Game Center.', gcSignIn: 'Entrar', gcGateHint: 'O iOS não mostrou a janela de login. Abra Ajustes ▸ Game Center, entre e volte ao Panda Go.' },
+  };
+  for (const l in gc) add(l, gc[l]);
+  /* v46: rebalanced price ladder (Starter Pack, VIP bundle, 3 coin packs) */
+  const pr = {
+    en: { p_starter: 'STARTER PACK', p_starter_d: '1,500 coins + 1 of every booster + Blue headband', oneTime: 'ONE-TIME OFFER',
+      p_vip: 'VIP PASS', p_vip_d: 'No Ads + Endless + Double coins + Style Pack (all headbands & trails)', saveN: 'SAVE {n}%', popular: 'POPULAR',
+      coinsN: '{n} COINS', bonusW: 'bonus', p_boosters_d: '3 of every booster (hearts, shuriken, armor, shield, katana)' },
+    vi: { p_starter: 'GÓI KHỞI ĐẦU', p_starter_d: '1.500 xu + mỗi loại vật phẩm 1 cái + Băng đô xanh', oneTime: 'CHỈ MUA 1 LẦN',
+      p_vip: 'GÓI VIP', p_vip_d: 'Không QC + Vô tận + Nhân đôi xu + Gói trang phục (mọi băng đô & vệt sáng)', saveN: 'TIẾT KIỆM {n}%', popular: 'PHỔ BIẾN',
+      coinsN: '{n} XU', bonusW: 'thưởng thêm', p_boosters_d: 'Mỗi loại vật phẩm 3 cái (tim, phi tiêu, giáp, khiên, katana)' },
+    es: { p_starter: 'PACK DE INICIO', p_starter_d: '1.500 monedas + 1 de cada potenciador + Cinta azul', oneTime: 'OFERTA ÚNICA',
+      p_vip: 'PASE VIP', p_vip_d: 'Sin anuncios + Infinito + Monedas ×2 + Pack de estilo (todas las cintas y estelas)', saveN: 'AHORRA {n}%', popular: 'POPULAR',
+      coinsN: '{n} MONEDAS', bonusW: 'extra', p_boosters_d: '3 de cada potenciador (corazones, shuriken, armadura, escudo, katana)' },
+    fr: { p_starter: 'PACK DE DÉPART', p_starter_d: '1 500 pièces + 1 de chaque bonus + Bandeau bleu', oneTime: 'OFFRE UNIQUE',
+      p_vip: 'PASS VIP', p_vip_d: 'Sans pub + Infini + Pièces ×2 + Pack style (tous les bandeaux et traînées)', saveN: '−{n} %', popular: 'POPULAIRE',
+      coinsN: '{n} PIÈCES', bonusW: 'bonus', p_boosters_d: '3 de chaque bonus (cœurs, shurikens, armure, bouclier, katana)' },
+    de: { p_starter: 'STARTERPAKET', p_starter_d: '1.500 Münzen + je 1 Booster + Blaues Stirnband', oneTime: 'EINMALIGES ANGEBOT',
+      p_vip: 'VIP-PASS', p_vip_d: 'Werbefrei + Endlos + Münzen ×2 + Style-Paket (alle Stirnbänder & Spuren)', saveN: '{n} % SPAREN', popular: 'BELIEBT',
+      coinsN: '{n} MÜNZEN', bonusW: 'Bonus', p_boosters_d: 'Je 3 von jedem Booster (Herzen, Shuriken, Rüstung, Schild, Katana)' },
+    pt: { p_starter: 'PACOTE INICIAL', p_starter_d: '1.500 moedas + 1 de cada booster + Faixa azul', oneTime: 'OFERTA ÚNICA',
+      p_vip: 'PASSE VIP', p_vip_d: 'Sem anúncios + Infinito + Moedas ×2 + Pacote de estilo (todas as faixas e rastros)', saveN: 'ECONOMIZE {n}%', popular: 'POPULAR',
+      coinsN: '{n} MOEDAS', bonusW: 'bônus', p_boosters_d: '3 de cada booster (corações, shurikens, armadura, escudo, katana)' },
+  };
+  for (const l in pr) add(l, pr[l]);
+  /* v47: public builds are sign-in only; author credit */
+  const v47 = {
+    en: { authorW: 'Author', gcGateWeb: 'Panda Go is played with a Game Center account in the iOS app (App Store).' },
+    vi: { authorW: 'Tác giả', gcGateWeb: 'Panda Go chơi bằng tài khoản Game Center trong app iOS (App Store).' },
+    es: { authorW: 'Autor', gcGateWeb: 'Panda Go se juega con una cuenta de Game Center en la app de iOS (App Store).' },
+    fr: { authorW: 'Auteur', gcGateWeb: 'Panda Go se joue avec un compte Game Center dans l’app iOS (App Store).' },
+    de: { authorW: 'Autor', gcGateWeb: 'Panda Go wird mit einem Game-Center-Konto in der iOS-App (App Store) gespielt.' },
+    pt: { authorW: 'Autor', gcGateWeb: 'Panda Go é jogado com uma conta do Game Center no app iOS (App Store).' },
+  };
+  for (const l in v47) add(l, v47[l]);
+  /* v48: voice mode — ask players to allow the microphone (loudness only: no speech recognition, nothing recorded) */
+  const mic = {
+    en: { micAllow: '🎤 Allow microphone access to play', micAllowFull: '🎤 Allow microphone access on your device to play. Panda Go only hears how loud you are — nothing is recorded.' },
+    vi: { micAllow: '🎤 Cho phép truy cập micro để chơi', micAllowFull: '🎤 Cho phép truy cập micro của thiết bị để chơi. Panda Go chỉ nghe độ to giọng — không ghi âm.' },
+    es: { micAllow: '🎤 Permite el micrófono para jugar', micAllowFull: '🎤 Permite el acceso al micrófono de tu dispositivo para jugar. Panda Go solo mide el volumen de tu voz: no se graba nada.' },
+    fr: { micAllow: '🎤 Autorise le micro pour jouer', micAllowFull: '🎤 Autorise l’accès au micro de ton appareil pour jouer. Panda Go mesure seulement le volume de ta voix : rien n’est enregistré.' },
+    de: { micAllow: '🎤 Mikrofonzugriff erlauben, um zu spielen', micAllowFull: '🎤 Erlaube den Mikrofonzugriff auf deinem Gerät, um zu spielen. Panda Go misst nur, wie laut du bist – nichts wird aufgenommen.' },
+    pt: { micAllow: '🎤 Permita o microfone para jogar', micAllowFull: '🎤 Permita o acesso ao microfone do seu dispositivo para jogar. Panda Go só mede o volume da sua voz — nada é gravado.' },
+  };
+  for (const l in mic) add(l, mic[l]);
+  /* v49: Endless = ONE continuous run (no level breaks, everything carries on), from Level 3, own leaderboard */
+  const cont = {
+    en: { p_endless_d: 'One non-stop run from Level 3: no level breaks — hearts, lives, shuriken, katana, shield, coins & chests carry on. Own leaderboard', endlessNeedL3: '♾ Endless starts at Level 3 — clear Levels 1 and 2 first!', recordsTotals: '\n🏆 Total VOICE: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Endless best: {es} pts · stage {ev}' },
+    vi: { p_endless_d: 'Chơi liền một mạch từ Level 3, không ngắt màn — giữ nguyên máu, mạng, phi tiêu, katana, khiên, xu & rương. Có BXH riêng', endlessNeedL3: '♾ Chế độ Liên tục bắt đầu từ Level 3 — hãy qua Level 1 và 2 trước!', recordsTotals: '\n🏆 Tổng VOICE: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Kỷ lục Liên tục: {es} điểm · chặng {ev}', endless: 'LIÊN TỤC', endlessBtn: '♾ LIÊN TỤC', p_endless: 'CHẾ ĐỘ LIÊN TỤC', endlessOver: 'HẾT LƯỢT LIÊN TỤC', endlessNew: '🏆 Kỷ lục Liên tục mới!', endlessLocked: 'Chế độ Liên tục có trong Cửa hàng 🛒' },
+    es: { p_endless_d: 'Una carrera sin pausas desde el Nivel 3: sin cortes entre niveles — corazones, vidas, shuriken, katana, escudo, monedas y cofres se conservan. Ranking propio', endlessNeedL3: '♾ El modo Infinito empieza en el Nivel 3: ¡supera los Niveles 1 y 2!', recordsTotals: '\n🏆 Total VOZ: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Récord Infinito: {es} pts · etapa {ev}' },
+    fr: { p_endless_d: 'Une course sans pause dès le Niveau 3 : aucune coupure — cœurs, vies, shurikens, katana, bouclier, pièces et coffres sont conservés. Classement dédié', endlessNeedL3: '♾ Le mode Infini commence au Niveau 3 : termine d’abord les Niveaux 1 et 2 !', recordsTotals: '\n🏆 Total VOIX : {v} ({rv}) · TAP : {t} ({rtap})\n♾ Record Infini : {es} pts · étape {ev}' },
+    de: { p_endless_d: 'Ein Lauf ohne Pause ab Level 3: keine Levelpausen – Herzen, Leben, Shuriken, Katana, Schild, Münzen & Truhen bleiben. Eigene Bestenliste', endlessNeedL3: '♾ Endlos beginnt bei Level 3 – schaffe zuerst Level 1 und 2!', recordsTotals: '\n🏆 Gesamt STIMME: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Endlos-Rekord: {es} Pkt. · Etappe {ev}' },
+    pt: { p_endless_d: 'Uma corrida sem pausas a partir do Nível 3: sem cortes — corações, vidas, shuriken, katana, escudo, moedas e baús continuam. Ranking próprio', endlessNeedL3: '♾ O modo Infinito começa no Nível 3 — passe dos Níveis 1 e 2 primeiro!', recordsTotals: '\n🏆 Total VOZ: {v} ({rv}) · TAP: {t} ({rtap})\n♾ Recorde Infinito: {es} pts · etapa {ev}' },
+    ja: { p_endless_d: 'レベル3から止まらずに走り続ける！区切りなし — ハート・残機・手裏剣・刀・盾・コイン・宝箱はそのまま。専用ランキング', endlessNeedL3: '♾ エンドレスはレベル3から — まずレベル1と2をクリアしよう！', recordsTotals: '\n🏆 合計 声：{v}（{rv}）· タップ：{t}（{rtap}）\n♾ エンドレス最高：{es}点 · ステージ{ev}' },
+    ko: { p_endless_d: '레벨 3부터 쉬지 않고 달려요! 레벨 구분 없음 — 하트, 목숨, 수리검, 카타나, 방패, 코인, 보물상자 유지. 전용 순위표', endlessNeedL3: '♾ 무한 모드는 레벨 3부터 — 먼저 레벨 1과 2를 깨세요!', recordsTotals: '\n🏆 합계 목소리: {v} ({rv}) · 탭: {t} ({rtap})\n♾ 무한 최고: {es}점 · 스테이지 {ev}' },
+    id: { p_endless_d: 'Satu lari tanpa henti dari Level 3: tanpa jeda level — hati, nyawa, shuriken, katana, perisai, koin & peti tetap terbawa. Papan peringkat sendiri', endlessNeedL3: '♾ Mode Tanpa Akhir mulai dari Level 3 — selesaikan Level 1 dan 2 dulu!', recordsTotals: '\n🏆 Total SUARA: {v} ({rv}) · KETUK: {t} ({rtap})\n♾ Rekor Tanpa Akhir: {es} poin · tahap {ev}' },
+  };
+  for (const l in cont) add(l, cont[l]);
+  for (const k in S.vi) if (typeof S.vi[k] === 'string') S.vi[k] = S.vi[k].replace(/VÔ TẬN/g, 'LIÊN TỤC').replace(/Vô tận/g, 'Liên tục').replace(/vô tận/g, 'liên tục');
+  /* v50: microphone pre-ask + denied help (microphone only — the game never uses speech recognition) */
+  const micq = {
+    en: { micAskT: 'Turn on the microphone?', micAskB: 'VOICE mode needs your microphone: shout to jump, say “SIU!” to attack.\nPanda Go only measures how loud you are — nothing is recorded or sent anywhere.', micAskYes: '🎤 Turn on microphone', micUseTap: '👆 Play with TAP', micDenT: 'Microphone is off', micDenB: 'Panda Go is not allowed to use the microphone.\nOpen Settings ▸ Panda Go ▸ turn on Microphone, then choose VOICE again.\nFor now you can play with TAP.', micDenWeb: 'The browser blocked the microphone.\nSafari: tap “aA” ▸ Website Settings ▸ Microphone ▸ Allow.\nChrome: tap 🔒 next to the address ▸ Permissions ▸ Microphone ▸ Allow.\nThen reload the page. For now you can play with TAP.', micOpenSet: '⚙️ Open Settings', micToTap: '👆 Microphone off — switched to TAP' },
+    vi: { micAskT: 'Bật micro nhé?', micAskB: 'Chế độ VOICE cần micro: hét để nhảy, nói “SIU!” để tấn công.\nPanda Go chỉ đo độ to giọng của bạn — không ghi âm, không gửi đi đâu.', micAskYes: '🎤 Bật micro', micUseTap: '👆 Chơi bằng TAP', micDenT: 'Micro đang tắt', micDenB: 'Panda Go chưa được phép dùng micro.\nMở Cài đặt ▸ Panda Go ▸ bật Micro, rồi chọn lại VOICE.\nTrong lúc đó bạn có thể chơi bằng TAP.', micDenWeb: 'Trình duyệt đã chặn micro.\nSafari: chạm “aA” ▸ Cài đặt trang web ▸ Micrô ▸ Cho phép.\nChrome: chạm 🔒 cạnh địa chỉ ▸ Quyền ▸ Micrô ▸ Cho phép.\nRồi tải lại trang. Trong lúc đó bạn có thể chơi bằng TAP.', micOpenSet: '⚙️ Mở Cài đặt', micToTap: '👆 Micro tắt — đã chuyển sang TAP' },
+    es: { micAskT: '¿Activar el micrófono?', micAskB: 'El modo VOZ necesita tu micrófono: grita para saltar, di “¡SIU!” para atacar.\nPanda Go solo mide el volumen de tu voz: no se graba ni se envía nada.', micAskYes: '🎤 Activar micrófono', micUseTap: '👆 Jugar con TOCAR', micDenT: 'Micrófono desactivado', micDenB: 'Panda Go no tiene permiso para usar el micrófono.\nAbre Ajustes ▸ Panda Go ▸ activa Micrófono y vuelve a elegir VOZ.\nMientras tanto puedes jugar con TOCAR.', micDenWeb: 'El navegador bloqueó el micrófono.\nSafari: toca “aA” ▸ Ajustes del sitio web ▸ Micrófono ▸ Permitir.\nChrome: toca 🔒 junto a la dirección ▸ Permisos ▸ Micrófono ▸ Permitir.\nLuego recarga la página. Mientras tanto puedes jugar con TOCAR.', micOpenSet: '⚙️ Abrir Ajustes', micToTap: '👆 Micrófono desactivado: cambiado a TOCAR' },
+    fr: { micAskT: 'Activer le micro ?', micAskB: 'Le mode VOIX utilise ton micro : crie pour sauter, dis « SIU ! » pour attaquer.\nPanda Go mesure seulement le volume de ta voix : rien n’est enregistré ni envoyé.', micAskYes: '🎤 Activer le micro', micUseTap: '👆 Jouer en TOUCHER', micDenT: 'Micro désactivé', micDenB: 'Panda Go n’a pas accès au micro.\nOuvre Réglages ▸ Panda Go ▸ active Micro, puis choisis à nouveau VOIX.\nEn attendant, tu peux jouer en TOUCHER.', micDenWeb: 'Le navigateur a bloqué le micro.\nSafari : touche « aA » ▸ Réglages du site web ▸ Micro ▸ Autoriser.\nChrome : touche 🔒 à côté de l’adresse ▸ Autorisations ▸ Micro ▸ Autoriser.\nPuis recharge la page. En attendant, tu peux jouer en TOUCHER.', micOpenSet: '⚙️ Ouvrir les Réglages', micToTap: '👆 Micro désactivé : passage en TOUCHER' },
+    de: { micAskT: 'Mikrofon einschalten?', micAskB: 'Der STIMME-Modus braucht dein Mikrofon: schreien zum Springen, „SIU!“ zum Angreifen.\nPanda Go misst nur, wie laut du bist – nichts wird aufgenommen oder gesendet.', micAskYes: '🎤 Mikrofon einschalten', micUseTap: '👆 Mit TIPPEN spielen', micDenT: 'Mikrofon ist aus', micDenB: 'Panda Go darf das Mikrofon nicht verwenden.\nÖffne Einstellungen ▸ Panda Go ▸ Mikrofon einschalten und wähle dann wieder STIMME.\nBis dahin kannst du mit TIPPEN spielen.', micDenWeb: 'Der Browser hat das Mikrofon blockiert.\nSafari: „aA“ ▸ Website-Einstellungen ▸ Mikrofon ▸ Erlauben.\nChrome: 🔒 neben der Adresse ▸ Berechtigungen ▸ Mikrofon ▸ Zulassen.\nDann die Seite neu laden. Bis dahin kannst du mit TIPPEN spielen.', micOpenSet: '⚙️ Einstellungen öffnen', micToTap: '👆 Mikrofon aus – auf TIPPEN umgestellt' },
+    pt: { micAskT: 'Ligar o microfone?', micAskB: 'O modo VOZ precisa do seu microfone: grite para pular, diga “SIU!” para atacar.\nO Panda Go só mede o volume da sua voz — nada é gravado nem enviado.', micAskYes: '🎤 Ligar microfone', micUseTap: '👆 Jogar com TOQUE', micDenT: 'Microfone desligado', micDenB: 'O Panda Go não tem permissão para usar o microfone.\nAbra Ajustes ▸ Panda Go ▸ ative Microfone e escolha VOZ de novo.\nEnquanto isso, você pode jogar com TOQUE.', micDenWeb: 'O navegador bloqueou o microfone.\nSafari: toque em “aA” ▸ Ajustes do site ▸ Microfone ▸ Permitir.\nChrome: toque em 🔒 ao lado do endereço ▸ Permissões ▸ Microfone ▸ Permitir.\nDepois recarregue a página. Enquanto isso, você pode jogar com TOQUE.', micOpenSet: '⚙️ Abrir Ajustes', micToTap: '👆 Microfone desligado — mudou para TOQUE' },
+    ja: { micAskT: 'マイクをオンにする？', micAskB: '声モードはマイクを使います：叫んでジャンプ、「SIU！」で攻撃。\nPanda Goは声の大きさだけを測ります — 録音も送信もしません。', micAskYes: '🎤 マイクをオン', micUseTap: '👆 タップで遊ぶ', micDenT: 'マイクがオフです', micDenB: 'Panda Goはマイクを使う許可がありません。\n設定 ▸ Panda Go ▸ マイクをオンにして、もう一度「声」を選んでね。\nそれまではタップで遊べます。', micDenWeb: 'ブラウザがマイクをブロックしました。\nSafari：「ぁあ」▸ Webサイトの設定 ▸ マイク ▸ 許可。\nChrome：アドレス横の🔒 ▸ 権限 ▸ マイク ▸ 許可。\nページを再読み込みしてね。それまではタップで遊べます。', micOpenSet: '⚙️ 設定を開く', micToTap: '👆 マイクがオフ — タップに切り替えました' },
+    ko: { micAskT: '마이크를 켤까요?', micAskB: '목소리 모드는 마이크가 필요해요: 외치면 점프, “SIU!”라고 하면 공격.\nPanda Go는 목소리 크기만 측정해요 — 녹음하거나 전송하지 않아요.', micAskYes: '🎤 마이크 켜기', micUseTap: '👆 탭으로 플레이', micDenT: '마이크가 꺼져 있어요', micDenB: 'Panda Go에 마이크 사용 권한이 없어요.\n설정 ▸ Panda Go ▸ 마이크를 켠 뒤 목소리를 다시 선택하세요.\n그동안 탭으로 플레이할 수 있어요.', micDenWeb: '브라우저가 마이크를 차단했어요.\nSafari: “가가” ▸ 웹 사이트 설정 ▸ 마이크 ▸ 허용.\nChrome: 주소 옆 🔒 ▸ 권한 ▸ 마이크 ▸ 허용.\n그런 다음 페이지를 새로고침하세요. 그동안 탭으로 플레이할 수 있어요.', micOpenSet: '⚙️ 설정 열기', micToTap: '👆 마이크 꺼짐 — 탭으로 전환했어요' },
+    id: { micAskT: 'Nyalakan mikrofon?', micAskB: 'Mode SUARA butuh mikrofon: teriak untuk lompat, ucapkan “SIU!” untuk menyerang.\nPanda Go hanya mengukur seberapa keras suaramu — tidak ada yang direkam atau dikirim.', micAskYes: '🎤 Nyalakan mikrofon', micUseTap: '👆 Main dengan KETUK', micDenT: 'Mikrofon mati', micDenB: 'Panda Go belum diizinkan memakai mikrofon.\nBuka Pengaturan ▸ Panda Go ▸ nyalakan Mikrofon, lalu pilih SUARA lagi.\nSementara itu kamu bisa main dengan KETUK.', micDenWeb: 'Browser memblokir mikrofon.\nSafari: ketuk “aA” ▸ Pengaturan Situs Web ▸ Mikrofon ▸ Izinkan.\nChrome: ketuk 🔒 di samping alamat ▸ Izin ▸ Mikrofon ▸ Izinkan.\nLalu muat ulang halaman. Sementara itu kamu bisa main dengan KETUK.', micOpenSet: '⚙️ Buka Pengaturan', micToTap: '👆 Mikrofon mati — beralih ke KETUK' },
+  };
+  for (const l in micq) add(l, micq[l]);
+  /* Android (Google Play) build: same game, Google's names for the store and the player account */
+  if (window.PANDA_PLATFORM === 'android') {
+    const andr = {
+      en: { gcGateTitle: 'SIGN IN WITH GOOGLE PLAY GAMES', gcGateHint: 'Android did not show the sign-in window. Open the Google Play Games app, sign in, then come back to Panda Go.', iapOnlyApp: '📱 Android app only' },
+      vi: { gcGateTitle: 'ĐĂNG NHẬP GOOGLE PLAY GAMES', gcGateHint: 'Android không hiện cửa sổ đăng nhập. Mở app Google Play Games, đăng nhập rồi quay lại Panda Go.', iapOnlyApp: '📱 Chỉ trong app Android' },
+      es: { gcGateTitle: 'INICIA SESIÓN EN GOOGLE PLAY JUEGOS', gcGateHint: 'Android no mostró la ventana de inicio de sesión. Abre la app Google Play Juegos, inicia sesión y vuelve a Panda Go.', iapOnlyApp: '📱 Solo en la app de Android' },
+      fr: { gcGateTitle: 'CONNEXION GOOGLE PLAY JEUX', gcGateHint: 'Android n’a pas affiché la fenêtre de connexion. Ouvre l’app Google Play Jeux, connecte-toi, puis reviens dans Panda Go.', iapOnlyApp: '📱 App Android uniquement' },
+      de: { gcGateTitle: 'MIT GOOGLE PLAY SPIELE ANMELDEN', gcGateHint: 'Android hat das Anmeldefenster nicht gezeigt. Öffne die App Google Play Spiele, melde dich an und kehre zu Panda Go zurück.', iapOnlyApp: '📱 Nur in der Android-App' },
+      pt: { gcGateTitle: 'ENTRE COM O GOOGLE PLAY GAMES', gcGateHint: 'O Android não mostrou a janela de login. Abra o app Google Play Games, entre e volte ao Panda Go.', iapOnlyApp: '📱 Só no app Android' },
+      ja: { gcGateTitle: 'GOOGLE PLAY ゲームでサインイン', gcGateHint: 'Androidがサインイン画面を表示しませんでした。Google Play ゲーム アプリでサインインしてから、Panda Goに戻ってね。', iapOnlyApp: '📱 Androidアプリのみ' },
+      ko: { gcGateTitle: 'GOOGLE PLAY 게임즈로 로그인', gcGateHint: 'Android가 로그인 창을 보여주지 않았어요. Google Play 게임즈 앱에서 로그인한 뒤 Panda Go로 돌아오세요.', iapOnlyApp: '📱 Android 앱 전용' },
+      id: { gcGateTitle: 'MASUK DENGAN GOOGLE PLAY GAMES', gcGateHint: 'Android tidak menampilkan layar masuk. Buka aplikasi Google Play Games, masuk, lalu kembali ke Panda Go.', iapOnlyApp: '📱 Hanya di aplikasi Android' },
+      'zh-TW': { gcGateTitle: '登入 GOOGLE PLAY 遊戲', gcGateHint: 'Android 沒有顯示登入視窗。請打開 Google Play 遊戲 App 登入，再回到 Panda Go。', iapOnlyApp: '📱 僅限 Android App' },
+      it: { gcGateTitle: 'ACCEDI CON GOOGLE PLAY GIOCHI', gcGateHint: 'Android non ha mostrato la finestra di accesso. Apri l’app Google Play Giochi, accedi e torna a Panda Go.', iapOnlyApp: '📱 Solo nell’app Android' },
+      hi: { gcGateTitle: 'GOOGLE PLAY GAMES से साइन इन करें', gcGateHint: 'Android ने साइन इन विंडो नहीं दिखाई। Google Play Games ऐप खोलें, साइन इन करें, फिर Panda Go पर लौटें।', iapOnlyApp: '📱 केवल Android ऐप में' },
+    };
+    const gpg = { en: 'Google Play Games', vi: 'Google Play Games', es: 'Google Play Juegos', fr: 'Google Play Jeux', de: 'Google Play Spiele', pt: 'Google Play Games', ja: 'Google Play ゲーム', ko: 'Google Play 게임즈', id: 'Google Play Games', 'zh-TW': 'Google Play 遊戲', it: 'Google Play Giochi', hi: 'Google Play Games' };
+    for (const l in S) {
+      const o = S[l], g = gpg[l] || gpg.en;
+      for (const k in o) if (typeof o[k] === 'string')
+        o[k] = o[k].replace(/Game[- ]Center/g, g).replace(/App Store/g, 'Google Play').replace(/\biOS\b/g, 'Android');
+      if (andr[l]) Object.assign(o, andr[l]);
+    }
+  }
+})();
