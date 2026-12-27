@@ -16,7 +16,7 @@
       clear: 'LEVEL CLEAR!', next: 'NEXT LEVEL', replay: 'REPLAY', share: 'SHARE SCORE CARD', save: 'SAVE IMAGE',
       gameOver: 'GAME OVER', retry: 'TRY AGAIN', goTip: ['Panda believes in you!', 'So close! One more try?', 'Every master was once a beginner.', 'Tip: hold JUMP to leap higher.', 'Tip: jump on small imps — but never on spiky demons!'],
       score: 'Score', kills: 'Demons defeated', combo: 'Best combo', near: 'Near-miss dodges', time: 'Time', yell: 'Loudest yell',
-      star1: 'Clear the level', star2: 'Defeat 60% of demons', star3: 'Lose no life',
+      star1: 'Clear the level', star2: 'Defeat 60% of demons', star3: 'Lose no life', star4: 'Defeat every demon', star5: 'Beat the par time',
       locked: 'Clear the previous level first!',
       calibTitle: 'VOICE SETUP', calibQuiet: 'Stay quiet for a moment…', calibLoud: 'Now SHOUT “SIUUU!” as loud as you can!', calibDone: 'Done! Try it: talk = walk, shout = jump, “SIU” = attack.',
       calibStart: 'START', calibSkip: 'USE DEFAULTS', calibOk: 'LET’S GO!', micDenied: 'Microphone unavailable. Voice mode needs mic permission (and HTTPS in Safari). Switched to TAP mode.',
@@ -51,7 +51,7 @@
       t_miss: 'ALMOST!', t_noammo: 'NO SHURIKEN', t_boss: 'SATAN KING!', t_bossdown: 'SATAN KING DEFEATED!', t_gate: 'Defeat the Satan King to open the gate!',
       t_unstop: 'UNSTOPPABLE!', t_rocks: 'FALLING ROCKS!', t_pitko: 'PIT K.O.!', t_stomp: 'STOMP!', t_near: 'CLOSE CALL!',
       dev: 'TESTER', guestBadge: 'GUEST', invisible: 'INVISIBLE',
-      shareText: 'I scored {s} on Level {l} in Panda Go! Voice & Tap! 🐼🔥 Can you beat me? #PandaGo #SIUUU',
+      shareText: 'I scored {s} on Level {l} in Panda Go: Shout or Tap to Fight! 🐼🔥 Can you beat me? #PandaGo #SIUUU',
       recordsBody: 'Levels cleared: {c}/{tl} · Stars: {st}/{ts}\nDemons defeated: {k} · Best combo: ×{bc}\nLoudest yell: {y}% · Day streak: {sd}',
     },
     vi: {
@@ -68,7 +68,7 @@
       clear: 'QUA MÀN!', next: 'MÀN TIẾP', replay: 'CHƠI LẠI', share: 'CHIA SẺ ĐIỂM', save: 'LƯU ẢNH',
       gameOver: 'THUA RỒI', retry: 'THỬ LẠI', goTip: ['Panda tin bạn làm được!', 'Suýt nữa thôi! Thử lại nhé?', 'Cao thủ nào cũng từng là người mới.', 'Mẹo: giữ NHẢY để nhảy cao hơn.', 'Mẹo: giẫm lên quỷ con — nhưng đừng giẫm quỷ gai!'],
       score: 'Điểm', kills: 'Quỷ bị hạ', combo: 'Combo cao nhất', near: 'Né sát nút', time: 'Thời gian', yell: 'Tiếng hét to nhất',
-      star1: 'Qua màn', star2: 'Hạ 60% quỷ', star3: 'Không mất mạng nào',
+      star1: 'Qua màn', star2: 'Hạ 60% quỷ', star3: 'Không mất mạng nào', star4: 'Hạ hết quỷ', star5: 'Về đích kịp giờ chuẩn',
       locked: 'Hãy qua màn trước đã!',
       calibTitle: 'CÀI ĐẶT GIỌNG', calibQuiet: 'Giữ im lặng một chút…', calibLoud: 'Giờ HÉT “SIUUU!” thật to!', calibDone: 'Xong! Thử nhé: nói = đi, hét = nhảy, “SIU” = tấn công.',
       calibStart: 'BẮT ĐẦU', calibSkip: 'DÙNG MẶC ĐỊNH', calibOk: 'CHIẾN THÔI!', micDenied: 'Không dùng được micro. Chế độ giọng cần quyền micro (và HTTPS trên Safari). Đã chuyển sang chế độ CHẠM.',
@@ -103,7 +103,7 @@
       t_miss: 'TRƯỢT RỒI!', t_noammo: 'HẾT PHI TIÊU', t_boss: 'QUỶ VƯƠNG!', t_bossdown: 'HẠ QUỶ VƯƠNG!', t_gate: 'Hạ Quỷ Vương để mở cổng!',
       t_unstop: 'KHÔNG THỂ CẢN!', t_rocks: 'ĐÁ RƠI!', t_pitko: 'RƠI VỰC!', t_stomp: 'GIẪM!', t_near: 'SÁT NÚT!',
       dev: 'TESTER', guestBadge: 'KHÁCH', invisible: 'TÀNG HÌNH',
-      shareText: 'Mình được {s} điểm ở Màn {l} trong Panda Go! Voice & Tap! 🐼🔥 Bạn có vượt được không? #PandaGo #SIUUU',
+      shareText: 'Mình được {s} điểm ở Màn {l} trong Panda Go: Shout or Tap to Fight! 🐼🔥 Bạn có vượt được không? #PandaGo #SIUUU',
       recordsBody: 'Màn đã qua: {c}/{tl} · Sao: {st}/{ts}\nQuỷ đã hạ: {k} · Combo cao nhất: ×{bc}\nHét to nhất: {y}% · Chuỗi ngày: {sd}',
     }
   };
@@ -135,6 +135,7 @@
     const t = String(tag || 'en').replace(/_/g, '-').toLowerCase(), l = t.split('-')[0];
     if (l === 'zh') return /hant|-tw|-hk|-mo/.test(t) && !/hans/.test(t) ? 'zh-TW' : 'zh-CN';
     if (l === 'no' || l === 'nn' || l === 'nb') return 'nb';
+    if (l === 'tl' || l === 'fil') return 'fil';   // v65: Filipino / Tagalog
     return l !== 'vi' && I.LANGS.indexOf(l) >= 0 ? l : 'en';
   };
   window.PYI18n = I;

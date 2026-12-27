@@ -1,4 +1,4 @@
-/* Panda Go! Voice & Tap — story panels (v63, iOS 1.0.6): five short panels before levels 1, 2, 3, 4 and 11, shown once,
+/* Panda Go: Shout or Tap to Fight — story panels (v63, iOS 1.0.6): five short panels before levels 1, 2, 3, 4 and 11, shown once,
    with a Skip button, in every game language. Pictures are drawn in code (same panels as the Android 1.2 edition).
    The fire wolves and the marten only appear in these pictures for now; they join the game in 1.0.7. */
 (function () {
@@ -27,6 +27,11 @@
     ur: ['سیو بس سکون سے بانس کھانا چاہتا ہے…', '…لیکن شیطان اور عفریت آ کر پورے جنگل میں شور مچا دیتے ہیں!', 'پیلی گردن والا نیولا اور آگ کے بھیڑیے تھیلے سے بانس کی کونپلیں چرا لے گئے!', 'چھوٹا مگر طاقتور! سیو جنگل میں سب سے زور سے چیختا ہے!', 'چور برفیلے پہاڑ کی طرف بھاگ گئے… پیچھا کرو، سیو!', 'چھوڑیں'],
     vi: ['Siu chỉ muốn yên tĩnh ăn tre trúc…', '…nhưng lũ quỷ và quái kéo tới, ồn ào phá rừng!', 'Chồn Họng Vàng, Sói Lửa trộm sạch măng non trong túi!', 'Nhỏ mà có võ! Siu HÉT to nhất rừng!', 'Lũ trộm chạy lên núi tuyết… Siu đuổi theo!', 'Bỏ qua'],
     'zh-CN': ['小Siu只想安安静静地吃竹子……', '……可是恶魔和怪物冲了进来，把整片森林吵翻了！', '黄喉貂和火狼把背包里的竹笋全偷走了！', '个子小，本事大！Siu是森林里喊得最响的！', '小偷逃上了雪山……Siu，快追！', '跳过'],
+    ru: ['Сиу просто хочет спокойно жевать бамбук…', '…но демоны и чудища с шумом врываются и будят весь лес!', 'Желтогорлая куница и огненные волки украли из сумки бамбуковые побеги!', 'Мал, да удал! Сиу кричит ГРОМЧЕ всех в лесу!', 'Воры убежали на снежную гору… За ними, Сиу!', 'Пропустить'],
+    th: ['ซิวแค่อยากนั่งกินไผ่อย่างสงบ…', '…แต่ปีศาจและสัตว์ประหลาดบุกเข้ามา ส่งเสียงดังจนป่าตื่นหมด!', 'เพียงพอนคอเหลืองกับหมาป่าไฟขโมยหน่อไม้ไปจากย่ามหมดเลย!', 'ตัวเล็กแต่ใจใหญ่! ซิวตะโกนดังที่สุดในป่า!', 'พวกขโมยหนีขึ้นภูเขาหิมะ… ตามไปเลย ซิว!', 'ข้าม'],
+    ar: ['سيو يريد فقط أن يأكل الخيزران بهدوء…', '…لكن الشياطين والوحوش تقتحم الغابة بضجيج يوقظها كلها!', 'سرق الدلق أصفر الحلق والذئاب النارية براعم الخيزران من الحقيبة!', 'صغير لكنه قوي! صرخة سيو هي الأعلى في الغابة!', 'هرب اللصوص إلى الجبل الثلجي… الحق بهم يا سيو!', 'تخطَّ'],
+    tr: ['Siu sadece huzur içinde bambu yemek istiyor…', '…ama iblisler ve canavarlar gürültüyle gelip bütün ormanı uyandırıyor!', 'Sarı boğazlı sansar ve ateş kurtları çantadaki bambu filizlerini çaldı!', 'Ufak ama yaman! Ormanda en YÜKSEK sesle Siu bağırır!', 'Hırsızlar karlı dağa kaçtı… Peşlerinden, Siu!', 'Geç'],
+    fil: ['Gusto lang ni Siu na kumain ng kawayan nang tahimik…', '…pero dumating ang mga demonyo at halimaw at ginising ang buong gubat sa ingay!', 'Ninakaw ng Yellow-throated Marten at ng mga Fire Wolf ang mga labong sa bag!', 'Maliit pero matapang! Si Siu ang may PINAKAMALAKAS na sigaw sa gubat!', 'Tumakas ang mga magnanakaw sa maniyebeng bundok… Habulin sila, Siu!', 'Laktawan'],
     'zh-TW': ['小Siu只想安靜地吃竹子……', '……但惡魔和怪物衝了進來，吵翻整座森林！', '黃喉貂和火狼把背包裡的竹筍全偷走了！', '個子小，力氣大！Siu是森林裡喊得最大聲的！', '小偷逃上雪山了……Siu，快追！', '略過'],
   };
   const KEYS = ['s1', 's2', 's3', 's4', 's11', 'skip'];
@@ -96,8 +101,10 @@
   let close = null;
   X.closeStory = () => { if (!close) return false; close(); return true; };
   X.hasStory = (n) => !!STORY[n] && !seen()[n];
-  X.story = function (n) {
-    const key = STORY[n], s = seen(); if (!key || s[n]) return Promise.resolve();
+  /** v65: the whole story again, panel after panel (📖 on the home screen). */
+  X.replay = async function () { for (const n of Object.keys(STORY).map(Number)) { await X.story(n, true); if (X._skipAll) break; } X._skipAll = false; };
+  X.story = function (n, again) {
+    const key = STORY[n], s = seen(); if (!key || (s[n] && !again)) return Promise.resolve();
     return new Promise(res => {
       const el = document.createElement('div'); el.className = 'story'; el.setAttribute('role', 'dialog');
       el.innerHTML = '<div><canvas width="960" height="400"></canvas><p></p><button></button></div>';
@@ -106,9 +113,9 @@
       const g = el.querySelector('canvas').getContext('2d'); let t = 0, raf = 0, last = 0;
       const frame = (now) => { raf = requestAnimationFrame(frame); if (now - last < 15) return; last = now; t++; scene(g, n, t); };
       raf = requestAnimationFrame(frame);
-      const timer = setTimeout(() => X.closeStory(), 8000), t0 = Date.now();
+      const timer = setTimeout(() => X.closeStory(), 9000), t0 = Date.now();
       close = () => { close = null; clearTimeout(timer); cancelAnimationFrame(raf); el.remove(); s[n] = 1; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) { } Au.play('ui'); res(); };
-      el.addEventListener('click', (ev) => { if (ev.target.tagName === 'BUTTON' || Date.now() - t0 > 700) X.closeStory(); });
+      el.addEventListener('click', (ev) => { if (ev.target.tagName === 'BUTTON') { if (again) X._skipAll = true; X.closeStory(); } else if (Date.now() - t0 > 1500) X.closeStory(); });   // v65: a panel stays 1.5 s before a tap moves on
     });
   };
   function scene(g, n, t) {

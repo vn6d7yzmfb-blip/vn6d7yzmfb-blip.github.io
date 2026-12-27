@@ -2,7 +2,6 @@
 <html lang="en">
 <head>
 <meta name="robots" content="noindex, nofollow">
-<meta name="robots" content="noindex, nofollow">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
 <meta name="apple-mobile-web-app-capable" content="yes">
@@ -10,12 +9,12 @@
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="Panda Go">
 <meta name="theme-color" content="#d71920">
-<meta name="description" content="Panda Go! Voice &amp; Tap — a voice-controlled ninja panda platformer with 120 levels. Shout to jump, yell SIU to attack!">
+<meta name="description" content="Panda Go: Shout or Tap to Fight — a voice-controlled ninja panda platformer with 120 levels. Shout to jump, yell SIU to attack!">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
 <link rel="icon" href="assets/icon-512.png">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="stylesheet" href="css/style.css">
-<title>Panda Go! Voice &amp; Tap</title>
+<title>Panda Go: Shout or Tap to Fight</title>
 <meta name="claude:search" content="A Christmas side-scrolling ninja panda platformer with 120 levels in 12 snowy and hellish worlds, played by voice (talk to walk, shout to jump, yell SIU to attack) or by on-screen touch buttons. Jump over bottomless pits, throw shurikens and slash spiky satan-like demons, collect spinning items and celebrate with confetti. Similar to scream-to-jump voice games.">
 </head>
 <body>
@@ -58,6 +57,7 @@
     <div class="topR">
       <button id="splashRate" class="chip rateChip">⭐ <span data-i="rate"></span></button>
       <button id="splashCoins" class="coinChip">🪙 0</button>
+      <button id="splashStory" class="iconBtn" aria-label="Story">📖</button>
       <button id="splashSettings" class="iconBtn" aria-label="Settings">⚙️</button>
     </div>
   </div>
@@ -67,7 +67,7 @@
       <button id="splashNoAds" class="bigIcon noads"><i>🚫</i><span data-i="quickNoAds"></span><em id="noAdsPrice">$2.99</em></button>
     </div>
     <div class="homeCenter">
-      <div class="logoWrap"><img src="assets/title_logo.png" class="titleLogo" alt="Panda Go! Voice &amp; Tap"><span class="xmasTag">❄ XMAS ❄</span></div>
+      <div class="logoWrap"><img src="assets/title_logo.png" class="titleLogo" alt="Panda Go: Shout or Tap to Fight"><span class="xmasTag">❄ XMAS ❄</span></div>
       <img src="assets/hero_panda.png" id="homeHero" class="hero bounce" alt="">
       <p class="tagline" data-i="tagline"></p>
       <p id="seasonChip" class="seasonChip hidden"></p>
@@ -79,8 +79,8 @@
     </div>
   </div>
   <div class="homeBot">
-    <label class="langSel">🌐 <select id="langSel" aria-label="Language"><option value="en">English</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="es">Español</option><option value="pt">Português</option><option value="nl">Nederlands</option><option value="it">Italiano</option><option value="da">Dansk</option><option value="sv">Svenska</option><option value="nb">Norsk</option><option value="fi">Suomi</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="hi">हिन्दी</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文（台灣）</option><option value="ur">اردو</option><option value="ms">Bahasa Melayu</option><option value="id">Bahasa Indonesia</option><option value="vi">Tiếng Việt</option></select></label>
-    <p class="ver">v64 · 120 levels · Xmas event · © 2026 Le Lam Son</p>
+    <label class="langSel">🌐 <select id="langSel" aria-label="Language"><option value="ar">العربية</option><option value="zh-CN">简体中文</option><option value="zh-TW">繁體中文（台灣）</option><option value="da">Dansk</option><option value="nl">Nederlands</option><option value="en">English</option><option value="fil">Filipino</option><option value="fi">Suomi</option><option value="fr">Français</option><option value="de">Deutsch</option><option value="hi">हिन्दी</option><option value="id">Bahasa Indonesia</option><option value="it">Italiano</option><option value="ja">日本語</option><option value="ko">한국어</option><option value="ms">Bahasa Melayu</option><option value="nb">Norsk</option><option value="pt">Português</option><option value="ru">Русский</option><option value="es">Español</option><option value="sv">Svenska</option><option value="th">ไทย</option><option value="tr">Türkçe</option><option value="ur">اردو</option><option value="vi">Tiếng Việt</option></select></label>
+    <p class="ver">v65 · 120 levels · Xmas event · © 2026 Le Lam Son</p>
   </div>
 </section>
 
@@ -200,7 +200,7 @@
   <div class="panel celebrate">
     <img id="clearPanda" src="assets/cheer.png" class="hero small jumpy" alt="">
     <h1 data-i="clear"></h1>
-    <div id="starRow" class="starRow"><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
+    <div id="starRow" class="starRow"><span class="st">★</span><span class="st">★</span><span class="st">★</span><span class="st">★</span><span class="st">★</span></div>
     <div id="starReq" class="starReq"></div>
     <div class="rateRow"><span id="clearGrade" class="grade">A</span><div><div class="scoreBig" id="clearScore">0</div><small class="rateLbl"><span data-i="ratingW"></span> / 1000</small></div></div>
     <div id="clearParts" class="parts"></div>
@@ -328,6 +328,7 @@
 <script src="js/i18n_shop.js"></script>
 <script src="js/i18n_nord.js"></script>
 <script src="js/i18n_world.js"></script>
+<script src="js/i18n_x5.js"></script>
 <script src="js/audio.js"></script>
 <script src="js/voice.js"></script>
 <script src="js/levels.js"></script>
@@ -336,6 +337,8 @@
 <script src="js/game.js"></script>
 <script src="js/wild.js"></script>
 <script src="js/story.js"></script>
+<script src="js/mood.js"></script>
+<script src="js/recon.js"></script>
 <script src="js/ui.js"></script>
 </body>
 </html>

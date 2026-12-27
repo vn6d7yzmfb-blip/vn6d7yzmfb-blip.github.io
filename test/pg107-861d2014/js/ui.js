@@ -68,6 +68,7 @@
     if (st.v < 3) { if (st.lang === 'en' && ['zh-TW', 'it', 'hi'].includes(DEF.lang)) st.lang = DEF.lang; st.v = 3; }
     // v63: nl, da, sv, nb, fi, zh-CN, ur and ms are new — same one-time switch from English
     if (st.v < 4) { if (st.lang === 'en' && ['nl', 'da', 'sv', 'nb', 'fi', 'zh-CN', 'ur', 'ms'].includes(DEF.lang)) st.lang = DEF.lang; st.v = 4; }
+    if (st.v < 5) { if (st.lang === 'en' && ['ru', 'th', 'ar', 'tr', 'fil'].includes(DEF.lang)) st.lang = DEF.lang; st.v = 5; }   // v65: five new languages
     return st; }
   S = migrate(S);
   const save = () => { try { localStorage.setItem(curKey, JSON.stringify(S)); } catch (e) { } };
@@ -97,7 +98,7 @@
     document.querySelectorAll('.langBtn[data-lang="vi"]').forEach(b => b.classList.toggle('hidden', account !== 'dev'));
     I.lang = S.lang;
     document.documentElement.lang = S.lang;
-    document.querySelectorAll('[data-i]').forEach(el => { el.textContent = I.t(el.getAttribute('data-i')); el.dir = S.lang === 'ur' ? 'auto' : ''; });
+    document.querySelectorAll('[data-i]').forEach(el => { el.textContent = I.t(el.getAttribute('data-i')); el.dir = S.lang === 'ur' || S.lang === 'ar' ? 'auto' : ''; });
     document.querySelectorAll('.langBtn').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
     const ls = $('langSel');
     if (ls) { const vo = ls.querySelector('option[value="vi"]'); if (vo) { vo.hidden = account !== 'dev'; vo.disabled = account !== 'dev'; } ls.value = S.lang; }
@@ -154,7 +155,7 @@
     G.init($('game'));
     // Attract mode: a demo level runs behind the menus
     G.account = 'guest'; G.start(1); G.state = 'menu'; Au.stopMusic();
-    show('splash');
+    show('splash'); if (window.PYMood) setTimeout(() => PYMood.home(streakNow()), 600);
     if (updateStreakChip()) setTimeout(() => toast(I.t('streakKeep', { n: streakNow() }), 3200), 1200);
     native({ cmd: 'ready' });
   }
@@ -296,13 +297,13 @@
     $('accBadge').textContent = account === 'dev' ? '⚡ ' + I.t('dev') : gcPlayer ? '🎮 ' + gcPlayer.name : '👤 ' + I.t('guestBadge');
     $('accBadge').classList.toggle('dev', account === 'dev');
     $('streakBadge').textContent = '🔥 ' + streakNow() + ' ' + I.t('streak');
-    $('starBadge').textContent = '★ ' + totalStars() + '/' + TOTAL * 3 + ' · 🏆 ' + nf(modeTotal(G.mode));
+    $('starBadge').textContent = '★ ' + totalStars() + '/' + TOTAL * 5 + ' · 🏆 ' + nf(modeTotal(G.mode));
     $('modeToggle').textContent = (G.mode === 'voice' ? '🎤 ' + I.t('voice') : '👆 ' + I.t('tap')) + ' ⇄';
     const un = unlocked();
     if (!mapWorld) mapWorld = account === 'dev' ? 1 : Math.min(WORLDS, Math.ceil(Math.min(un, TOTAL) / PERW));
     const w = mapWorld, wStars = (() => { let t = 0; for (let n = (w - 1) * PERW + 1; n <= w * PERW; n++) t += prog().stars[n] || 0; return t; })();
     $('worldName').textContent = I.t('world') + ' ' + w + ' · ' + I.worldName(w);
-    $('worldStars').textContent = '★ ' + wStars + '/' + PERW * 3;
+    $('worldStars').textContent = '★ ' + wStars + '/' + PERW * 5;
     $('worldPrev').disabled = w <= 1; $('worldNext').disabled = w >= WORLDS;
     $('worldDots').innerHTML = Array.from({ length: WORLDS }, (_, i) => '<i class="' + (i + 1 === w ? 'on' : '') + ((i * PERW + 1) > un ? ' lk' : '') + '"></i>').join('');
     const grid = $('levelGrid'); grid.innerHTML = '';
@@ -311,7 +312,7 @@
       const st = prog().stars[n] || 0, locked = n > un;
       b.className = 'lvl' + (locked ? ' locked' : '') + (cfg.bonus ? ' bonus' : '') + (cfg.boss ? ' boss' : '') + (cfg.hard && !cfg.boss && !locked ? ' hard' : '') + (!locked && n === un && account === 'guest' && !st ? ' next' : '');
       b.innerHTML = '<div class="num">' + (locked ? '🔒' : (cfg.bonus ? '★' : cfg.boss ? '👹' : n)) + '</div><span class="nm">' + I.tileName(n, cfg) + '</span><div class="stars">' +
-        [0, 1, 2].map(i => i < st ? '<b>★</b>' : '☆').join('') + '</div>' + (() => { const v = prog().rt[G.mode][n]; return v && !locked ? '<i class="lvGrade g' + gradeOf(v) + '">' + gradeOf(v) + '</i>' : ''; })();
+        [0, 1, 2, 3, 4].map(i => i < st ? '<b>★</b>' : '☆').join('') + '</div>' + (() => { const v = prog().rt[G.mode][n]; return v && !locked ? '<i class="lvGrade g' + gradeOf(v) + '">' + gradeOf(v) + '</i>' : ''; })();
       b.addEventListener('click', () => { if (locked) { Au.play('noAmmo'); toast(I.t('locked')); return; } Au.play('ui'); startLevel(n); });
       grid.appendChild(b);
     }
@@ -333,11 +334,12 @@
     G.start(n, { boost: takeBoost(LV.LEVELS[n]) });
     show(null);
     G.hud();
-    if (n <= 3) showGuide(); else hideGuide();
+    if (window.PYRecon && PYRecon.has(n)) { G.state = 'recon'; await PYRecon.show(n); if (G.state === 'recon') G.state = 'play'; }   // v65
+    if (n <= 3) { GUIDE_MS = [0, 12000, 8000, 5000][n]; showGuide(); } else hideGuide();
   }
 
-  /* ---------------- 22-second jump guide (levels 1–3) — the game keeps running underneath ---------------- */
-  const GUIDE_MS = 22000;
+  /* ---------------- jump guide (levels 1–3) — the game keeps running underneath. v65: shorter, 12 s → 8 s → 5 s ---------------- */
+  let GUIDE_MS = 12000;
   let guideLeft = 0, guideLast = 0, guideRaf = 0;
   function showGuide() {
     const voice = G.mode === 'voice';
@@ -367,7 +369,7 @@
 
   G.on.clear = (r) => {
     // Progress (levels are independent; nothing carries over)
-    const pr = prog();
+    const pr = prog(); if (window.PYMood) PYMood.result(true);
     pr.stars[r.level] = Math.max(pr.stars[r.level] || 0, r.stars);
     pr.best[r.level] = Math.max(pr.best[r.level] || 0, r.score);
     const m = G.mode, prevRt = pr.rt[m][r.level] || 0, newBest = r.rating > prevRt;
@@ -376,7 +378,7 @@
     if (account === 'guest') S.guest.unlocked = Math.max(S.guest.unlocked, Math.min(TOTAL, r.level + 1));
     S.totals.clears++; S.totals.yell = Math.max(S.totals.yell, r.yell);
     if (r.damage === 0) dailyProgress('nodmg', 1);
-    const earned = earn((r.coins - coinsPaid) * 5 + r.stars * 25);
+    const earned = earn((r.coins - coinsPaid) * 5 + r.stars * 15);
     S.adCount++;
     save();
     touchStreak(); levelMilestone(r.level);
@@ -384,7 +386,7 @@
     // Duolingo-style celebration
     $('clearScore').textContent = '0';
     $('nextBtn').classList.toggle('hidden', r.level >= TOTAL);
-    $('starReq').textContent = '★ ' + I.t('star1') + ' · ★ ' + I.t('star2') + ' · ★ ' + I.t('star3');
+    $('starReq').textContent = '★ ' + I.t('star1') + ' · ★ ' + I.t('star2') + ' · ★ ' + I.t('star3') + ' · ★ ' + I.t('star4') + ' · ★ ' + I.t('star5');
     const stats = [[I.t('matchScore'), nf(r.score)], [I.t('kills'), r.kills + '/' + r.total], [I.t('combo'), '×' + r.maxCombo], [I.t('time'), Math.round(r.time / 60) + 's']];
     if (G.mode === 'voice') stats.push([I.t('yell'), r.yell + '%']);
     if (earned) stats.push(['🪙', '+' + earned]);
@@ -408,7 +410,7 @@
     if (S.totals.clears >= 3 && !S.totals.reviewAsked && isNative()) { S.totals.reviewAsked = true; save(); setTimeout(() => native({ cmd: 'review' }), 3500); }
   };
   G.on.over = (r) => {
-    lastResult = r;
+    lastResult = r; if (window.PYMood) PYMood.result(false); if (window.PYRecon && !G.endless) PYRecon.lost(G.level);
     const tips = I.t('goTip');
     $('overTip').textContent = tips[Math.floor(Math.random() * tips.length)];
     const earned = earn((r.coins - coinsPaid) * 5); coinsPaid = r.coins;   // a revive must not pay the same coins twice
@@ -498,7 +500,7 @@
     let c = 0; for (const k in prog().stars) if (prog().stars[k] > 0) c++;
     $('infoImg').src = 'assets/stance.png';
     $('infoTitle').textContent = I.t('records');
-    $('infoBody').textContent = I.t('recordsBody', { c, tl: TOTAL, ts: TOTAL * 3, st: totalStars(), k: S.totals.kills, bc: S.totals.bestCombo, y: S.totals.yell, sd: streakNow() }) +
+    $('infoBody').textContent = I.t('recordsBody', { c, tl: TOTAL, ts: TOTAL * 5, st: totalStars(), k: S.totals.kills, bc: S.totals.bestCombo, y: S.totals.yell, sd: streakNow() }) +
       I.t('recordsTotals', { v: nf(modeTotal('voice')), rv: rankName(modeTotal('voice')), t: nf(modeTotal('tap')), rtap: rankName(modeTotal('tap')), ev: S.endlessBest || 0, es: nf(S.endlessScore || 0) }) + '\n\n⚖️ ' + I.t('fairHint') + '\n🥷 ' + I.t('secretsW') + ': ' + G.secretBadge();
     show('infoScr');
   }
@@ -557,7 +559,7 @@
       x.fillStyle = '#111'; x.font = '900 40px Arial Black, Arial'; x.fillText(nf(r.score) + ' PTS', 540, 1030);
     } else {
       x.font = '900 72px Arial'; x.fillStyle = '#ffbf00';
-      x.fillText([0, 1, 2].map(i => r.starFlags[i] ? '★' : '☆').join(' '), 540, 855);
+      x.fillText([0, 1, 2, 3, 4].map(i => r.starFlags[i] ? '★' : '☆').join(' '), 540, 855);
       // grade badge + rating
       const gc = { S: '#ffbf00', A: '#d71920', B: '#1f6fd1', C: '#777' }[r.grade] || '#777';
       x.fillStyle = gc; x.beginPath(); x.arc(250, 950, 82, 0, 7); x.fill(); x.lineWidth = 8; x.strokeStyle = '#111'; x.stroke();
@@ -569,7 +571,7 @@
     st.forEach((a, i) => { const cx = 220 + i * 320; x.fillStyle = '#fff'; x.fillRect(cx - 145, 1060, 290, 120); x.strokeStyle = '#111'; x.lineWidth = 5; x.strokeRect(cx - 145, 1060, 290, 120); x.fillStyle = '#555'; x.font = 'bold 24px Arial'; x.fillText(a[0], cx, 1100); x.fillStyle = '#111'; x.font = '900 40px Arial Black, Arial'; x.fillText(a[1], cx, 1155); });
     x.fillStyle = '#111'; x.font = '900 46px Arial Black, Arial'; x.fillText('CAN YOU BEAT ME? 🐼', 540, 1235);
     const se = seasonText();
-    x.fillStyle = '#d71920'; x.font = '900 28px Arial'; x.fillText(se ? se.replace(/ —.*$/, '') : '#PandaGo  #SIUUU  #VoiceAndTap', 540, 1285);
+    x.fillStyle = '#d71920'; x.font = '900 28px Arial'; x.fillText(se ? se.replace(/ —.*$/, '') : '#PandaGo  #SIUUU  #ShoutOrTap', 540, 1285);
     return cv;
   }
   async function share() {
@@ -612,15 +614,14 @@
      · tap Siu's body while Siu stands still → poke (Siu sulks; 3 pokes: turns away)
      · no weapon left: a tap punches
      · swipe down → crouch (keep the finger down: prone; lift it: stand up)
-     · two fingers, double tap → Kawarimi (log substitution) · three fingers swiping up → smoke cloak */
+     · two fingers, double tap → Kawarimi (log substitution) */
   const touches = new Map();
-  let lastTwoTap = 0, cloakDone = false;
+  let lastTwoTap = 0;
   $('game').addEventListener('pointerdown', (e) => {
     if (G.state !== 'play' || !G.p || G.p.dead) return;
     try { $('game').setPointerCapture(e.pointerId); } catch (x) { }
     const now = performance.now();
     touches.set(e.pointerId, { x: e.clientX, y: e.clientY, t: now, low: false });
-    if (touches.size === 1) cloakDone = false;
     if (touches.size === 2) {
       const [a, b] = [...touches.values()];
       if (Math.abs(a.t - b.t) < 220) { if (now - lastTwoTap < 450) { lastTwoTap = 0; G.swap(); } else lastTwoTap = now; }
@@ -635,7 +636,6 @@
     const tc = touches.get(e.pointerId); if (!tc) return;
     tc.dy = e.clientY - tc.y;
     if (touches.size >= 3) {
-      if (!cloakDone && [...touches.values()].filter(v => (v.dy || 0) < -50).length >= 3) { cloakDone = true; G.cloak(); }
       return;
     }
     if (touches.size === 1 && !tc.low && tc.dy > 34 && Math.abs(e.clientX - tc.x) < tc.dy) { tc.low = true; G.input.down = true; }
@@ -648,9 +648,8 @@
   window.addEventListener('keydown', (e) => {
     if (document.activeElement && document.activeElement.tagName === 'INPUT') return;
     const k = e.key.toLowerCase();
-    if (!e.repeat && G.state === 'play') {   // secret key pairs: Q+E = Kawarimi · ↑+↓ = smoke cloak
+    if (!e.repeat && G.state === 'play') {   // secret key pair: Q+E = Kawarimi
       if ((k === 'q' && held.has('e')) || (k === 'e' && held.has('q'))) G.swap();
-      if ((k === 'arrowup' && held.has('arrowdown')) || (k === 'arrowdown' && held.has('arrowup'))) G.cloak();
     }
     held.add(k);
     if (k === 'arrowleft' || k === 'a') G.input.left = true;
@@ -1014,7 +1013,7 @@
     return c;
   }
 
-  /* ---- daily streak (Duolingo style): any level cleared counts for the day; rewards from 3 days ---- */
+  /* ---- daily streak (Duolingo style): any level cleared counts for the day; rewards from 2 days (v65) ---- */
   function streakNow() { const st = S.streak; return st.last === today() || st.last === yesterday() ? (st.days || 0) : 0; }
   function weekHtml() {
     const hist = S.streak.hist || [], out = [];
@@ -1025,6 +1024,12 @@
     }
     return out.join('');
   }
+  const STREAK_CHEST = { 2: 1, 3: 1, 5: 2, 7: 2, 10: 3, 14: 3, 21: 4, 30: 4 };
+  /** The road of streak chests: reached ones lit, the next one pulsing (no words: works in every language). */
+  function streakRoad(n) {
+    const next = Object.keys(STREAK_CHEST).map(Number).find(d => d > n);
+    return '<small class="sRoad">' + Object.keys(STREAK_CHEST).map(d => +d <= n ? '<b>🎁' + d + '</b>' : +d === next ? '<i>🎁' + d + '</i>' : '<u>' + d + '</u>').join(' · ') + '</small>';
+  }
   function touchStreak() {
     if (account !== 'guest') return;
     const st = S.streak, t = today();
@@ -1034,14 +1039,14 @@
     st.hist = (st.hist || []).concat([t]).slice(-7);
     const n = st.days;
     let prize = '';
-    if (n >= 3) {
-      const c = Math.min(1000, 100 * n); S.wallet += c; prize = '+' + fmt(c) + ' 🪙';
-      const tier = n === 3 ? 1 : n === 7 ? 2 : n === 14 ? 3 : n === 30 ? 4 : n % 50 === 0 ? 5 : 0;
+    if (n >= 2) {   // v65: rewards from day 2, with chests on days 2, 3, 5, 7, 10, 14, 21, 30 and every 50
+      const c = n === 2 ? 60 : Math.min(1000, 100 * n); S.wallet += c; prize = '+' + fmt(c) + ' 🪙';
+      const tier = STREAK_CHEST[n] || (n % 50 === 0 ? 5 : 0);
       if (tier) { const r = openChest(tier); prize += '<small>' + r.chest.ic + ' ' + I.t('chest_' + r.chest.id) + ': +' + r.coins + ' 🪙 ' + r.items.join(' ') + '</small>'; }
     }
     save();
-    queueReward({ icon: '🔥', title: I.t('streakTitle', { n }), body: n >= 3 ? I.t('streakBody', { n }) : I.t('streakSoon', { k: 3 - n }),
-      prize: prize + '<small>' + I.t('streakBest', { n: st.best }) + '</small>', week: weekHtml(), delay: 2600 });
+    queueReward({ icon: '🔥', title: I.t('streakTitle', { n }), body: n >= 2 ? I.t('streakBody', { n }) : I.t('streakSoon', { k: 2 - n }),
+      prize: prize + streakRoad(n) + '<small>' + I.t('streakBest', { n: st.best }) + '</small>', week: weekHtml(), delay: 2600 });
   }
   function updateStreakChip() {
     const n = streakNow(), risk = n > 0 && S.streak.last !== today();
@@ -1053,8 +1058,8 @@
   $('homeStreak').addEventListener('click', () => {
     Au.init(); Au.play('ui');
     const n = streakNow();
-    queueReward({ icon: '🔥', title: I.t('streakTitle', { n }), body: n >= 3 ? I.t('streakBody', { n }) : I.t('streakSoon', { k: 3 - n }),
-      prize: '<small>' + I.t('streakBest', { n: S.streak.best || n }) + '</small>', week: weekHtml(), delay: 10 });
+    queueReward({ icon: '🔥', title: I.t('streakTitle', { n }), body: n >= 2 ? I.t('streakBody', { n }) : I.t('streakSoon', { k: 2 - n }),
+      prize: streakRoad(n) + '<small>' + I.t('streakBest', { n: S.streak.best || n }) + '</small>', week: weekHtml(), delay: 10 });
   });
 
   /* ---- Pause menu: spend saved rewards (coins + chest items) on health, an extra life or shuriken ----
@@ -1146,11 +1151,12 @@
     G.quit(); hideGuide();
     if (G.mode === 'voice') V.stop();
     G.account = 'guest'; G.start(1); G.state = 'menu'; Au.stopMusic();   // attract demo behind the menu
-    show('splash'); if (updateHome()) toast(I.t('streakKeep', { n: streakNow() }), 3000);
+    show('splash'); if (window.PYMood) PYMood.home(streakNow()); if (updateHome()) toast(I.t('streakKeep', { n: streakNow() }), 3000);
   }
   $('homeBtn').addEventListener('click', () => { Au.play('ui'); goHome(); });
   $('pHomeBtn').addEventListener('click', () => { Au.play('ui'); goHome(); });
   $('splashSettings').addEventListener('click', () => { Au.init(); Au.play('ui'); showSettings('splash'); });
+  $('splashStory').addEventListener('click', () => { Au.init(); Au.play('ui'); if (window.PYStory) PYStory.replay(); });
   $('splashCoins').addEventListener('click', () => { Au.init(); Au.play('ui'); openShop('premium', 'splash'); });
   $('profileChip').addEventListener('click', () => { Au.init(); Au.play('ui'); if (gcPlayer && isNative()) native({ cmd: 'gcDashboard' }); else if (GC_ONLY) { showGate(); native({ cmd: 'gcLogin' }); } else showAccount(); });
   $('splashNoAds').addEventListener('click', () => {

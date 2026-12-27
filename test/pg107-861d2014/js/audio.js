@@ -143,6 +143,19 @@
   }
 
   const SFX = {
+    // v65: "rộp rộp" - two or three crisp bamboo crunches (short bright noise bursts with a woody knock underneath)
+    crunch: (n) => {
+      const k = n || 2 + Math.floor(Math.random() * 2);
+      for (let i = 0; i < k; i++) {
+        const d = i * (0.15 + Math.random() * 0.04);
+        noise(0.05, { delay: d, freq: 2600 + Math.random() * 1400, q: 1.4, gain: 0.32, attack: 0.002 });
+        noise(0.035, { delay: d + 0.018, freq: 5200, q: 2, gain: 0.14, attack: 0.001 });
+        tone(170 + Math.random() * 40, 0.05, { delay: d, type: 'triangle', gain: 0.12, to: 120 });
+      }
+      return k * 0.17;
+    },
+    // a short happy giggle when Siu is poked on the home screen
+    giggle: () => { for (let i = 0; i < 3; i++) tone(660 + i * 70, 0.07, { delay: i * 0.09, type: 'sine', gain: 0.12, to: 820 + i * 70 }); return 0.3; },
     ui() { tone(880, 0.06, { type: 'triangle', gain: 0.12 }); return 0.06; },
     // Jump: soft, slightly descending "hup" — gentle and low-key as requested.
     jump(power) {

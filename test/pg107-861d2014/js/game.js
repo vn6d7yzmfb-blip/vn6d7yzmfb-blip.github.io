@@ -111,7 +111,7 @@
         if (x) G.items.push({ type, x, y: GROUND - 42, phase: 0, got: false, lucky: true });
       }
     }
-    G.shots = []; G.eshots = []; G.rocks = []; G.nuts = []; G.bushes = []; G.logs = [];
+    G.shots = []; G.eshots = []; G.rocks = []; G.nuts = []; G.bushes = []; G.logs = []; G.smoke = null; G.smokeDone = false;
     if (!w.cfg.bonus) placeBushes(0, w.length - (w.cfg.boss ? 1000 : 0), n * 131 + 7);
     G.p = {
       x: 80, y: GROUND - 58, w: 28, h: 58, vx: 0, vy: 0, onGround: true, ground: null, facing: 1,
@@ -266,6 +266,7 @@
     if (G.state !== 'play') return;
     const p = G.p;
     uncloak(p);
+    if (p.pose && !p.rollT && p.sword && p.atkCd <= 0 && emergency(p)) { throwKatana(p); return; }   // v65 secret
     if (p.pose && !p.rollT) { throwNut(p); return; }   // v64 secret: low Siu = a chestnut lobbed far ahead (decoy)
     p.yellPose = 16;
     const activated = G.equip();
@@ -287,7 +288,7 @@
       G.shots.push({ k: 'wave', x: cx(p) + dir * 10, y: p.y + 24, vx: dir * 9, vy: 0, life: 12, r: 30, hitSet: new Set(), hit: false, melee: true });
       p.atkCd = 22; p.atkPose = 14; Au.play('sword'); G.haptic('light');
     } else if (p.ammo !== 0) {
-      G.shots.push({ k: 'star', x: cx(p) + dir * 14, y: p.y + 22, vx: dir * 11.5, vy: 0, life: 60, r: 9, hit: false, rot: 0 });
+      G.shots.push({ k: 'star', x: cx(p) + dir * 14, y: p.y + 22, vx: dir * 11.5, vy: 0, life: 90, r: 10, hit: false, rot: 0 });
       if (p.ammo > 0) p.ammo--;
       p.atkCd = 13; p.atkPose = 12; Au.play('throw'); G.haptic('light');
     } else if (!activated) {
@@ -304,7 +305,7 @@
   const taps = { jump: [], siu: [] };
   /* Secret-move badge: each move found for the first time pops "SECRET MOVE n/9" (kept on this device).
      Emoji only, so the badge reads the same in every language and players can compare it in forums. */
-  const SECRETS = { punch: '👊', ko: '💫', super: '🦘', fire: '🔥', leap: '🚀', crouch: '🧎', prone: '🐍', roll: '🌀', dead: '😵', nut: '🌰', bush: '🎋', sneeze: '🤧', swap: '🪵', cloak: '🌫️' };
+  const SECRETS = { punch: '👊', ko: '💫', super: '🦘', fire: '🔥', leap: '🚀', crouch: '🧎', prone: '🐍', roll: '🌀', dead: '😵', nut: '🌰', bush: '🎋', sneeze: '🤧', swap: '🪵', cloak: '🌫️', katana: '⚔️' };
   const SKEY = 'pandago_secrets';
   G.SECRETS = SECRETS;
   G.secrets = (() => { try { const a = JSON.parse(localStorage.getItem(SKEY) || '[]'); return Array.isArray(a) ? a.filter(k => SECRETS[k]) : []; } catch (e) { return []; } })();
@@ -493,9 +494,12 @@
      KAWARIMI (two-finger double tap on the game area · keys Q+E together): Siu leaves a bamboo log behind, every
        shot close by hits the log, and Siu reappears behind the nearest demon and knocks it out (a boss takes 2).
        Once per level, and only when a threat is near, so it always saves Siu in that moment.
-     SMOKE CLOAK (three fingers swiping up · keys ↑+↓ together): Siu vanishes in smoke for 8 s — no demon, shot or
-       rock can touch Siu, but pits still can, and the cloak ends the moment Siu attacks. Once per level.
-     Fair on the leaderboards: everyone has the same two moves, once per level each, in both Voice and Tap. */
+     SMOKE ORB (v65, no button any more): on hard levels, when Siu is in real trouble (last heart, or cornered by a
+       crowd), a barely visible wisp of smoke may drift up next to Siu - at most once per level. Touching it hides Siu
+       for 3 s: no demon, shot or rock can touch Siu, pits still can, and attacking ends it.
+     KATANA THROW (v65): in an emergency, crouching + attack with the katana hurls the whole blade forward. It cuts
+       through every demon in its path (a boss loses 3), then sticks in the ground - Siu must go and pick it up again.
+     Fair on the leaderboards: the same rules for everyone, in both Voice and Tap. */
   const ghost = (p) => p.invisible || p.cloakT > 0;
   G.swap = function () {
     const p = G.p; if (G.state !== 'play' || !p || p.dead) return;
@@ -521,13 +525,39 @@
     }
     FX.banner('KAWARIMI!', '#111', '🪵', 80); discover('swap'); G.hud();
   };
-  G.cloak = function () {
-    const p = G.p; if (G.state !== 'play' || !p || p.dead) return;
-    if (p.cloakUsed) { FX.text(cx(p), p.y - 26, '…', 'rgba(70,70,70,0.5)', 16); return; }
-    p.cloakUsed = true; p.cloakT = 480;
+  function cloak(p, frames) {
+    p.cloakT = frames;
     FX.puff(cx(p), cy(p), 22, 'rgba(90,90,90,0.55)', 14); Au.play('invisible', true); G.haptic('medium');
-    FX.banner('🌫️ ' + I.t('invisible'), '#555', '8 s', 80); discover('cloak'); G.hud();
-  };
+    FX.banner('🌫️', '#555', Math.round(frames / 60) + ' s', 70); discover('cloak'); G.hud();
+  }
+  /** Siu is in an emergency: last heart, or 3+ demons close (2+ on hard levels). */
+  function emergency(p) {
+    let n = 0; for (const e of G.enemies) if (e.alive && !(e.stunT > 0) && Math.hypot(cx(e) - cx(p), cy(e) - cy(p)) < 260) n++;
+    return p.lives <= 1 && n >= 1 || n >= (G.cfg.hard ? 2 : 3);
+  }
+  function smokeOrb(p) {   // at most once per level, hard levels only, rare
+    const o = G.smoke;
+    if (o) {
+      o.t--; o.ph += 0.06;
+      if (o.t <= 0) { G.smoke = null; return; }
+      if (Math.abs(o.x - cx(p)) < 26 && Math.abs(o.y - cy(p)) < 34) { G.smoke = null; cloak(p, 180); }
+      return;
+    }
+    if (G.smokeDone || !G.cfg.hard || G.cfg.bonus || G.endless || G.t % 30) return;
+    if (!emergency(p)) return;
+    G.smokeDone = true;
+    if (Math.random() > 0.4) return;
+    const x = cx(p) + p.facing * 70;
+    if (!solidAt(x, p.y + p.h + 6) || solidAt(x, cy(p))) { G.smokeDone = false; return; }
+    G.smoke = { x, y: cy(p) - 6, t: 360, ph: 0 };
+  }
+  /** The katana flies: pierces everything in its path, then lands - Siu has to fetch it. */
+  function throwKatana(p) {
+    p.sword = false; p.atkCd = 26; p.atkPose = 16;
+    G.shots.push({ k: 'katana', x: cx(p) + p.facing * 16, y: p.y + 20, vx: p.facing * 13, vy: 0, life: 64, r: 26, hitSet: new Set(), hit: false, melee: true, rot: 0 });
+    Au.play('sword'); Au.play('throw'); G.haptic('heavy'); FX.addShake(5);
+    FX.banner('⚔️ KATANA!', '#111', '', 70); discover('katana'); G.hud();
+  }
   function uncloak(p) { if (p.cloakT > 0) { p.cloakT = 0; FX.puff(cx(p), cy(p), 10, 'rgba(90,90,90,0.5)', 9); Au.play('invisible', false); } }
 
   /** Long "SIUUUU" (voice) or holding SIU (tap): two more shuriken fanned up & down = triple shot.
@@ -544,7 +574,7 @@
       let n = 0;
       for (const vy of [-1.05, 1.05]) {
         if (p.ammo === 0) break;
-        G.shots.push({ k: 'star', x: cx(p) + dir * 14, y: p.y + 22, vx: dir * 11.2, vy, life: 60, r: 9, hit: false, rot: 0 });
+        G.shots.push({ k: 'star', x: cx(p) + dir * 14, y: p.y + 22, vx: dir * 11.2, vy, life: 90, r: 10, hit: false, rot: 0 });
         if (p.ammo > 0) p.ammo--; n++;
       }
       if (!n) return;
@@ -624,7 +654,7 @@
     }
     e.alive = false;
     const s = G.stats;
-    s.kills++; if (how === 'stomp') s.stomps++; s.combo++; s.comboT = 200; s.maxCombo = Math.max(s.maxCombo, s.combo);
+    s.kills++; if (how === 'stomp') s.stomps++; s.combo++; s.comboT = 300; s.maxCombo = Math.max(s.maxCombo, s.combo);
     const pts = (e.score || 100) + (s.combo > 1 ? s.combo * 25 : 0) + (how === 'stomp' ? 50 : 0) + (how === 'pit' ? -50 : 0);
     s.score += pts;
     FX.confettiBurst(cx(e), cy(e), e.type === 'boss' ? 120 : 30, null, e.type === 'boss' ? 9 : 6);
@@ -632,6 +662,10 @@
     FX.text(cx(e), e.y - 6, (how === 'stomp' ? I.t('t_stomp') + ' ' : how === 'pit' ? I.t('t_pitko') + ' ' : '') + '+' + pts, '#d71920', 20);
     Au.play(how === 'stomp' ? 'stomp' : 'kill', s.combo); G.haptic('medium');
     if (s.combo >= 3) { FX.banner(I.t('t_combo') + s.combo, '#d71920', s.combo >= 6 ? I.t('t_unstop') : ''); Au.play('combo', s.combo); }
+    if (s.combo === 5 || s.combo === 10 || s.combo === 15) {   // v65: chained kills pay out coins
+      const bonus = s.combo * 2; s.coins += bonus; s.score += bonus * 10; Au.play('coin');
+      FX.text(cx(G.p), G.p.y - 34, '+' + bonus + ' 🪙', '#e0a800', 22);
+    }
     // Big demons may drop shuriken (keeps multi-hit levels fair)
     if (e.maxHp > 1 && e.type !== 'boss' && how !== 'pit' && e.onGround && G.p.ammo >= 0 && Math.random() < 0.5)
       G.items.push({ type: 'ammo', x: cx(e), y: e.y + e.h - 34, phase: 0, got: false, drop: true });
@@ -747,9 +781,11 @@
   function result(win) {
     const s = G.stats;
     const clean = s.damage === 0 && !s.assisted;
-    const stars = win ? 1 + (s.kills >= Math.ceil(s.total * 0.6) ? 1 : 0) + (clean ? 1 : 0) : 0;
+    // v65: five stars - clear · 60% of demons · no life lost · every demon · inside the par time
+    const starFlags = [win, win && s.kills >= Math.ceil(s.total * 0.6), clean && win, win && s.kills >= s.total, win && s.time <= (G.cfg.par || 100) * 60];
+    const stars = starFlags.filter(Boolean).length;
     const rt = win && !G.endless ? G.rating() : null;
-    return { rating: rt ? rt.total : 0, parts: rt ? rt.parts : null, grade: rt ? rt.grade : '', assisted: s.assisted, win, endless: G.endless, level: G.level, score: s.score, kills: s.kills, total: s.total, maxCombo: s.maxCombo, near: s.near, time: s.time, coins: s.coins, damage: s.damage, stars, starFlags: [win, s.kills >= Math.ceil(s.total * 0.6), clean && win], yell: Math.round(Math.min(1.25, V.peakLevel) * 80), timeBonus: s.timeBonus || 0, lifeBonus: s.lifeBonus || 0, perfect: s.perfect || 0 };
+    return { rating: rt ? rt.total : 0, parts: rt ? rt.parts : null, grade: rt ? rt.grade : '', assisted: s.assisted, win, endless: G.endless, level: G.level, score: s.score, kills: s.kills, total: s.total, maxCombo: s.maxCombo, near: s.near, time: s.time, coins: s.coins, damage: s.damage, stars, starFlags, yell: Math.round(Math.min(1.25, V.peakLevel) * 80), timeBonus: s.timeBonus || 0, lifeBonus: s.lifeBonus || 0, perfect: s.perfect || 0 };
   }
 
   /* ================= update ================= */
@@ -799,6 +835,7 @@
     if (G.wind) p.vx += G.wind * (p.onGround ? 0.8 : 1.25);   // gusts push Panda (stronger in the air)
     if (Math.abs(p.vx) < 0.05) p.vx = 0;
     if (p.fireCd > 0) p.fireCd--; if (p.nutCd > 0) p.nutCd--; if (p.exposedT > 0) p.exposedT--; if (p.swapT > 0) p.swapT--;
+    smokeOrb(p);
     if (p.cloakT > 0 && --p.cloakT === 0) { FX.puff(cx(p), cy(p), 10, 'rgba(90,90,90,0.5)', 9); Au.play('invisible', false); }
     if (p.leapT > 0) { p.leapT--; p.vx = p.leapDir * p.leapV; p.facing = p.leapDir; if (p.onGround && p.vy >= 0 && p.leapT < 70) p.leapT = 0; }
     else if (p.onGround) { p.superUsed = false; p.leapUsed = false; }
@@ -1169,14 +1206,16 @@
       const steps = 2;
       for (let k = 0; k < steps && sh.life > 0; k++) {
         sh.x += sh.vx / steps; sh.y += sh.vy / steps;
-        if (solidAt(sh.x, sh.y)) { sh.life = 0; FX.sparkle(sh.x - Math.sign(sh.vx) * 4, sh.y, 6, '#888'); break; }
+        if (solidAt(sh.x, sh.y)) { sh.life = 0; FX.sparkle(sh.x - Math.sign(sh.vx) * 4, sh.y, 6, '#888'); if (sh.k === 'katana') sh.x -= sh.vx; break; }
+        if (sh.k === 'star' && (sh.x < G.cam.x - 20 || sh.x > G.cam.x + G.W + 20)) { sh.life = 0; sh.reported = true; break; }   // v65: fair - never hits what the player cannot see
         for (const e of G.enemies) {
           if (!e.alive) continue;
           const hx = clamp(sh.x, e.x, e.x + e.w), hy = clamp(sh.y, e.y, e.y + e.h);
           if (Math.hypot(sh.x - hx, sh.y - hy) > sh.r) continue;
-          if (sh.k === 'wave' || sh.k === 'fire') {
+          if (sh.k === 'wave' || sh.k === 'fire' || sh.k === 'katana') {
             if (sh.hitSet.has(e)) continue; sh.hitSet.add(e); sh.hit = true;
-            if (sh.punch) punchHit(e, Math.sign(sh.vx), sh); else hitEnemy(e, 2, sh.k === 'fire' ? 'star' : 'sword', Math.sign(sh.vx));
+            if (sh.k === 'katana') { if (e.type === 'boss') { for (let i = 0; i < 3 && e.alive; i++) { e.hitCd = 0; killEnemy(e, 'sword'); } } else { e.stunT = 0; killEnemy(e, 'sword'); } }
+            else if (sh.punch) punchHit(e, Math.sign(sh.vx), sh); else hitEnemy(e, 2, sh.k === 'fire' ? 'star' : 'sword', Math.sign(sh.vx));
           }
           else {
             sh.hit = true; sh.life = 0;
@@ -1185,7 +1224,11 @@
           }
         }
       }
-      sh.life--; if (sh.rot !== undefined) sh.rot += 0.45;
+      sh.life--; if (sh.rot !== undefined) sh.rot += sh.k === 'katana' ? 0.6 : 0.45;
+      if (sh.k === 'katana' && sh.life <= 0) {   // the blade lands: drop it on the nearest ground below
+        let gy = sh.y; while (gy < H - 10 && !solidAt(sh.x, gy + 34)) gy += 8;
+        if (gy < H - 10) G.items.push({ type: 'sword', x: sh.x, y: gy, phase: 0, got: false, drop: true });
+      }
       if (sh.life <= 0 && !sh.hit && !sh.reported && !sh.melee) {
         sh.reported = true;
         if (G.t - G._missT > 50) { G._missT = G.t; Au.play('miss'); FX.text(sh.x, sh.y - 10, I.t('t_miss'), '#777', 15); }
@@ -1336,8 +1379,15 @@
         g.beginPath(); g.moveTo(xx, yy); g.lineTo(xx - Math.sign(G.wind) * 46, yy); g.stroke();
       }
     }
+    if (G.smoke) {   // v65: the barely visible wisp of smoke (secret)
+      const o = G.smoke, a = Math.min(1, o.t / 60) * (0.16 + 0.07 * Math.sin(o.ph * 2));
+      g.save(); g.globalAlpha = a; g.fillStyle = dark ? '#ddd' : '#555';
+      for (let i = 0; i < 4; i++) { g.beginPath(); g.arc(o.x - camX + Math.sin(o.ph + i * 1.7) * 7, o.y - i * 9 + Math.cos(o.ph * 1.3 + i) * 3, 10 - i * 1.6, 0, Math.PI * 2); g.fill(); }
+      g.restore();
+    }
     for (const sh of G.shots) {
-      if (sh.k === 'star') Art.shuriken(g, sh.x - camX, sh.y, 11, sh.rot, dark ? '#eee' : '#111');
+      if (sh.k === 'katana') { g.save(); g.translate(sh.x - camX, sh.y); g.rotate(sh.rot * Math.sign(sh.vx)); Art.katana(g, 0.85); g.restore(); }
+      else if (sh.k === 'star') Art.shuriken(g, sh.x - camX, sh.y, 11, sh.rot, dark ? '#eee' : '#111');
       else if (sh.k === 'fire') {
         const k = sh.life / 34, r = 10 + (1 - k) * 14;
         g.globalAlpha = Math.min(1, sh.life / 8);

@@ -131,6 +131,8 @@
     }
   }
   for (let n = 1; n <= 10; n++) { L[n].world = 1; L[n].k = n; }
+  // v65: levels 8 and 99 were the two big walls in play tests - a very light touch: one demon less, a breath slower, one more shuriken
+  for (const n of [8, 99]) { const c = L[n]; c.roster.spiky--; c.speed = +(c.speed * 0.97).toFixed(3); c.aggro = +(c.aggro * 0.95).toFixed(3); c.ammo++; if (n === 99) c.ambush = 1; }
 
   /** Hit points of a demon. Hard levels: spiky demons take 2 hits, chargers and brutes 3. */
   function hpOf(type, cfg) {

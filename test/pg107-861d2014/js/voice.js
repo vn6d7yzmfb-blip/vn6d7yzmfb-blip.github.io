@@ -26,7 +26,7 @@
        • adaptive noise floor: follows the room (noisy bus or quiet bedroom) instead of one calibration
        • adaptive shout level: if you never reach your calibrated shout, the jump level comes down (max 6 dB)
        • punchy jump: a short sharp "HUP!" (+12 dB in ~0.1 s) jumps without screaming                    */
-  V._resetAdaptive = function () { V._nf = undefined; V._pk = undefined; V._hist = []; V._lastT = 0; };
+  V._resetAdaptive = function () { V._nf = undefined; V._pk = undefined; V._hist = []; V._lastT = 0; V._bgHist = []; V._bgMed = undefined; V._bz = undefined; V._shF = 0; };
   V.thresholds = function () {
     const s = Math.max(0.4, Math.min(2.0, V.sensitivity));
     return { move: 0.13 / s, shout: 0.52 / s, siu: 0.45 / s };
@@ -128,7 +128,17 @@
     const winMin = Math.min(V._blkMin, ...V._blk);
     if (winMin < V._nf) V._nf = winMin;
     else V._nf = Math.min(winMin, V._nf + (t - (V._nfT0 || t) < 2500 ? 20 : 3) * dt);   // settles fast in the first 2.5 s
-    const floor = Math.min(V.peakDb - 16, Math.max(V.floorDb - 8, V._nf + 4));
+    let floor = Math.min(V.peakDb - 16, Math.max(V.floorDb - 8, V._nf + 4));
+    // v65: busy background (TV, radio, people talking nearby, traffic): its typical level over the last ~6 s lifts the
+    // floor, up to 12 dB, so far-away talk no longer walks or jumps Siu. A player's own SIU / HUP are short bursts and
+    // barely move the median; steady humming close to the phone stays well above the lift.
+    const BG = V._bgHist || (V._bgHist = []);
+    if (!V._bgT || t - V._bgT > 100) { V._bgT = t; BG.push(db); if (BG.length > 60) BG.shift(); if (BG.length >= 20) { const so = BG.slice().sort((a, b) => a - b); V._bgMed = so[Math.floor(so.length * 0.65)];
+      // talk on a TV / in the street flickers with its syllables (3-5 per second); a held hum or a fan does not
+      const mid = so[Math.floor(so.length * 0.5)]; let c = 0; for (let i = 1; i < BG.length; i++) if ((BG[i] > mid + 2) !== (BG[i - 1] > mid + 2)) c++;
+      V._bgBusy = Math.max(0, Math.min(1, (c / (BG.length * 0.1) - 1.0) / 0.8)); } }
+    const lift = V._bgMed === undefined ? 0 : Math.max(0, Math.min(12, V._bgMed - floor - 1)) * (V._bgBusy || 0);
+    floor = Math.min(V.peakDb - 16, floor + lift); V.bgLift = lift;
     // Adaptive shout level: your loudest recent voice, decaying 0.5 dB/s, may lower the calibrated peak by 6 dB
     if (V._pk === undefined) V._pk = V.peakDb;
     V._pk = Math.max(V._pk - 0.5 * dt, db > floor + 10 ? db : -200);
@@ -146,7 +156,10 @@
     const busy = window.PYAudio && performance.now() < PYAudio.busyUntil;
     const gate = busy ? 0.14 : 0;
 
-    const isSib = !busy && zcr > 0.16 && hfr > 0.32 && L > th.move * 0.55;
+    // v65: the "S" must stand out from the room's own hiss (fans, air-con, wind and traffic sound like a long "sss")
+    if (V._bz === undefined) { V._bz = 0.1; V._bh = 0.2; }
+    if (L < th.move * 0.6) { V._bz += (zcr - V._bz) * 0.03; V._bh += (hfr - V._bh) * 0.03; }
+    const isSib = !busy && zcr > Math.max(0.16, V._bz + 0.08) && hfr > Math.max(0.32, V._bh + 0.15) && L > th.move * 0.55;
     const isVoiced = hfr < 0.22 && L > th.move;
     V.sibilant = isSib;
     if (isSib) { V._sibFrames++; V._lastSib = t; }
@@ -164,15 +177,17 @@
     if (V._siuLock && L < th.move * 0.9) V._siuLock = false;
 
     // Shout -> jump on rising edge
-    const shoutNow = L > th.shout + gate || (onset >= 12 && L > th.shout * 0.72 + gate);
-    if (shoutNow && !V._siuLock && !V.shouting && t - V._lastJump > 260 && t - V._lastSib > 140) {
+    const shoutRaw = L > th.shout + gate || (onset >= 12 && L > th.shout * 0.72 + gate) || (V._shF > 0 && L > (th.shout + gate) * 0.8);   // hysteresis: one shout = one jump
+    V._shF = shoutRaw ? (V._shF || 0) + 1 : 0;
+    const shoutNow = V._shF >= 3;
+    if (V._shF === 3 && !V._siuLock && t - V._lastJump > 260 && t - V._lastSib > 140) {
       V._lastJump = t;
       if (V.onJump) V.onJump(L);
     }
     V.shouting = L > (th.shout + gate) * 0.8 && !V._siuLock;
 
     // Walk with a short hangover so natural speech gaps do not stutter
-    if (L > th.move + gate * 0.5) V._moveHang = t + 150;
+    if (L > th.move + gate * 0.5 + (V.bgLift || 0) * 0.012) V._moveHang = t + 150;   // v65: a noisy room needs a clearer voice to walk
     const wasMoving = V.moving;
     V.moving = t < V._moveHang;
     if (V.moving && !wasMoving) V._moveStart = t;

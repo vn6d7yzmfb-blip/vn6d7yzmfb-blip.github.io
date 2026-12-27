@@ -12,6 +12,11 @@
   /* ================= words ================= */
   const W = {   // wolves stolen back leo leoDown full hmph mine
     en: ["FIRE WOLVES!", "Hey! My bamboo!", "Got it back!", "SNOW LEOPARD!", "THE SNOW LEOPARD RAN AWAY!", "ALL HEARTS!", "Hmph!", "Mine!"],
+    ru: ["ОГНЕННЫЕ ВОЛКИ!", "Эй! Мой бамбук!", "Вернул!", "СНЕЖНЫЙ БАРС!", "СНЕЖНЫЙ БАРС СБЕЖАЛ!", "ВСЕ СЕРДЦА!", "Хмф!", "Моё!"],
+    th: ["หมาป่าไฟ!", "เฮ้! ไผ่ของฉัน!", "เอาคืนมาได้แล้ว!", "เสือดาวหิมะ!", "เสือดาวหิมะหนีไปแล้ว!", "หัวใจเต็ม!", "ฮึ่ม!", "ของฉัน!"],
+    ar: ["ذئاب نارية!", "مهلًا! خيزراني!", "استعدته!", "نمر الثلج!", "هرب نمر الثلج!", "كل القلوب!", "همف!", "لي!"],
+    tr: ["ATEŞ KURTLARI!", "Hey! Bambum!", "Geri aldım!", "KAR LEOPARI!", "KAR LEOPARI KAÇTI!", "TÜM KALPLER!", "Hıh!", "Benim!"],
+    fil: ["MGA FIRE WOLF!", "Hoy! Kawayan ko!", "Nabawi ko!", "SNOW LEOPARD!", "TUMAKAS ANG SNOW LEOPARD!", "PUNO ANG PUSO!", "Hmp!", "Akin ’to!"],
     vi: ["SÓI LỬA!", "Ê! Tre của tớ!", "Lấy lại được rồi!", "BÁO TUYẾT!", "BÁO TUYẾT CHẠY MẤT RỒI!", "ĐẦY TIM!", "Hứ!", "Của tớ!"],
     es: ["¡LOBOS DE FUEGO!", "¡Eh! ¡Mi bambú!", "¡Recuperado!", "¡LEOPARDO DE LAS NIEVES!", "¡EL LEOPARDO SE FUE CORRIENDO!", "¡CORAZONES LLENOS!", "¡Hum!", "¡Es mío!"],
     fr: ["LOUPS DE FEU !", "Hé ! Mon bambou !", "Récupéré !", "PANTHÈRE DES NEIGES !", "LA PANTHÈRE S’EST ENFUIE !", "CŒURS PLEINS !", "Hmpf !", "À moi !"],
@@ -47,9 +52,9 @@
     w.items.forEach(it => { if (it.type === 'heart') it.type = 'stem'; });
     if (!spots.length) return;
     const season = X.season(cfg.theme, new Date().getMonth());
-    const leaves = 2 + Math.floor(R() * 2) + (season === 'summer' ? 1 : 0);
+    const leaves = 1 + Math.floor(R() * 2) + (season === 'summer' && R() < 0.5 ? 1 : 0);   // v65: a little fewer foods (1-2, summer up to 3)
     for (let i = 0; i < leaves; i++) w.items.push({ type: i === 0 && season === 'winter' ? 'stem' : 'leaf', x: at(), y: GROUND - 38 });
-    if (id === 3 || R() < (cfg.bonus ? 0.6 : cfg.boss ? 0.5 : season === 'spring' ? 0.35 : 0.14)) {
+    if (id === 3 || R() < (cfg.bonus ? 0.6 : cfg.boss ? 0.4 : season === 'spring' ? 0.28 : 0.11)) {
       const hi = w.items.filter(it => it.type === 'coin' && it.y < GROUND - 100);          // the rare shoot grows high up
       if (hi.length) hi[Math.floor(R() * hi.length)].type = 'shoot'; else w.items.push({ type: 'shoot', x: at(), y: GROUND - 38 });
     }
@@ -76,7 +81,11 @@
     if (!G.endless && G.level === 50) for (const e of G.enemies) if (e.type === 'boss') { e.cat = true; e.w = 128; e.h = 84; e.x -= 9; e.y = GROUND - 84; }
   };
   const LEN = { scratch: 80, yawn: 90, munch: 150, nibble: 70, startle: 30, sulk: 60, hug: 70, turn: 120, dance: 130 };
-  const act = (k) => { q.act = k; q.t = 0; };
+  const act = (k) => {
+    q.act = k; q.t = 0;
+    if (k === 'munch') { Au.play('crunch', 3); setTimeout(() => { if (q.act === 'munch') Au.play('crunch', 2); }, 1300); }   // v65: rộp rộp
+    else if (k === 'nibble') Au.play('crunch', 2);
+  };
   const say = (k, c) => FX.text(cx(G.p), G.p.y - 24, k, c || '#111', 20);
   const calm = () => /scratch|yawn|munch|nibble/.test(q.act || '');
   X.loud = () => { if (Math.random() < 0.5) q.loud = 110; };              // sometimes Siu gets a fright from Siu's own shout
@@ -126,7 +135,7 @@
   /* ================= foods ================= */
   /** leaf = half a heart · stem = one heart · shoot (rare) = every heart, and a happy dance. */
   X.food = function (type) {
-    const p = G.p;
+    const p = G.p; Au.play('crunch', type === 'leaf' ? 1 : 2);
     if (type === 'leaf') {
       if (p.lives >= p.maxLives) return '+50';
       if (++p.leaf < 2) return '+½ ♥';
@@ -289,7 +298,14 @@
 
 
   /* ================= Siu's habits ================= */
-  function paw(g, x0, y0, x1, y1) { g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 11; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); g.strokeStyle = BLACK; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke(); }
+  function paw(g, x0, y0, x1, y1) {   // v65: a gloved ninja paw (tekko): black arm, red wrist wrap, round black mitt - no claws
+    g.lineCap = 'round'; g.strokeStyle = '#fff'; g.lineWidth = 11; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    g.strokeStyle = BLACK; g.lineWidth = 9; g.beginPath(); g.moveTo(x0, y0); g.lineTo(x1, y1); g.stroke();
+    const d = Math.hypot(x1 - x0, y1 - y0) || 1, ux = (x1 - x0) / d, uy = (y1 - y0) / d;
+    g.strokeStyle = RED; g.lineWidth = 9.5; g.lineCap = 'butt'; g.beginPath(); g.moveTo(x1 - ux * 6.5, y1 - uy * 6.5); g.lineTo(x1 - ux * 3, y1 - uy * 3); g.stroke(); g.lineCap = 'round';
+    g.fillStyle = BLACK; g.beginPath(); g.arc(x1 + ux * 1.5, y1 + uy * 1.5, 5.4, 0, Math.PI * 2); g.fill();
+    g.strokeStyle = '#fff'; g.lineWidth = 1.2; g.beginPath(); g.arc(x1 + ux * 1.5, y1 + uy * 1.5, 5.4, 0, Math.PI * 2); g.stroke();
+  }
   function backView(g, t) {                                  // turned away, arms crossed
     const col = Art.skin || RED;
     oval(g, -16, -69, 9, 9, 0, BLACK); oval(g, 16, -69, 9, 9, 0, BLACK);
