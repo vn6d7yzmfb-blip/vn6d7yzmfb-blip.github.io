@@ -69,6 +69,7 @@
     // v63: nl, da, sv, nb, fi, zh-CN, ur and ms are new — same one-time switch from English
     if (st.v < 4) { if (st.lang === 'en' && ['nl', 'da', 'sv', 'nb', 'fi', 'zh-CN', 'ur', 'ms'].includes(DEF.lang)) st.lang = DEF.lang; st.v = 4; }
     if (st.v < 5) { if (st.lang === 'en' && ['ru', 'th', 'ar', 'tr', 'fil'].includes(DEF.lang)) st.lang = DEF.lang; st.v = 5; }   // v65: five new languages
+    if (st.v < 6) { if (st.lang === 'en' && DEF.lang === 'vi') st.lang = 'vi'; st.v = 6; }   // v66: Vietnamese opened to everyone
     return st; }
   S = migrate(S);
   const save = () => { try { localStorage.setItem(curKey, JSON.stringify(S)); } catch (e) { } };
@@ -91,17 +92,16 @@
   let mapWorld = 0;   // world shown on the level map (0 = auto: the world of the next level to play)
 
   /* ---------------- i18n ---------------- */
-  // v44: Vietnamese is only for the tester account (secret code); players get EN · ES · FR · DE · PT · JA · KO · ID (v49)
-  const langOK = (l) => l !== 'vi' || account === 'dev';
+  // v66: Vietnamese is open to every player (until v65 it was for the tester account only)
+  const langOK = () => true;
   function applyLang() {
     if (!langOK(S.lang)) { S.lang = 'en'; save(); }
-    document.querySelectorAll('.langBtn[data-lang="vi"]').forEach(b => b.classList.toggle('hidden', account !== 'dev'));
     I.lang = S.lang;
     document.documentElement.lang = S.lang;
     document.querySelectorAll('[data-i]').forEach(el => { el.textContent = I.t(el.getAttribute('data-i')); el.dir = S.lang === 'ur' || S.lang === 'ar' ? 'auto' : ''; });
     document.querySelectorAll('.langBtn').forEach(b => b.classList.toggle('on', b.dataset.lang === S.lang));
     const ls = $('langSel');
-    if (ls) { const vo = ls.querySelector('option[value="vi"]'); if (vo) { vo.hidden = account !== 'dev'; vo.disabled = account !== 'dev'; } ls.value = S.lang; }
+    if (ls) { ls.value = S.lang; }
     $('codeInput').placeholder = I.t('codeHint');
     $('rotateHint').textContent = I.t('rotate');
   }
@@ -696,6 +696,10 @@
   ];
   const VIP_HAS = ['noads', 'endless', 'double', 'skins'];
   const PRODUCT_IDS = PREMIUM.map(p => IAP_PREFIX + p.id);
+  /* v66: SIU STORM charges, bought with coins only by players who already found the secret move.
+     One is spent only when the level's own charges are used up. Emoji texts: the same in every language. */
+  const STORM = { id: 'storm', ic: '🌪️', cost: 300 };
+  G.useStormBank = () => { if (!((S.inv.storm || 0) > 0)) return false; S.inv.storm--; save(); return true; };
   const ITEMS = [{ id: 'heart', ic: '❤️', cost: 150 }, { id: 'ammo', ic: '✴️', cost: 100 }, { id: 'armor', ic: '🥋', cost: 200 }, { id: 'shield', ic: '🛡️', cost: 200 }, { id: 'sword', ic: '🗡️', cost: 250 }];
   const SKINS = [{ id: 'red', hex: null, cost: 0 }, { id: 'blue', hex: '#1e6fe8', cost: 500 }, { id: 'green', hex: '#1f8a3a', cost: 500 },
     { id: 'purple', hex: '#7b2fd0', cost: 800 }, { id: 'pink', hex: '#ff4d8d', cost: 800 }, { id: 'gold', hex: '#e0a800', cost: 2000 }];
@@ -895,6 +899,7 @@
     else if (shopTab === 'items') {
       h += '<div class="setRow inShop"><span>' + I.t('autoBoost') + '</span><button class="toggle' + (S.autoBoost ? ' on' : '') + '" data-act="auto">' + I.t(S.autoBoost ? 'on' : 'off') + '</button></div>';
       ITEMS.forEach(it => { h += card({ ic: it.ic, name: I.t('i_' + it.id), desc: I.t('i_' + it.id + '_d'), cnt: S.inv[it.id] || 0, btns: [{ label: '🪙 ' + fmt(it.cost), cls: 'coinBuy', act: 'item', arg: it.id }] }); });
+      if (G.secrets.includes('leap')) h += card({ ic: STORM.ic, name: 'SIU! SIU! SIU!', desc: '🥷 ⇆ ✴️ · 🚀 +1', cnt: S.inv.storm || 0, btns: [{ label: '🪙 ' + fmt(STORM.cost), cls: 'coinBuy', act: 'storm' }] });
     } else if (shopTab === 'skins') {
       SKINS.forEach(sk => {
         if (!previews[sk.id]) previews[sk.id] = Art.preview('idle', sk.hex);
@@ -927,6 +932,7 @@
     if (act === 'iap') { if (!isNative()) return; toast(I.t('adLoading'), 1500); native({ cmd: 'buy', id: IAP_PREFIX + arg }); }
     else if (act === 'iapweb') toast(I.t('iapOnlyApp'));
     else if (act === 'coinsP') { const P = PREMIUM.find(x => x.id === arg); spend(P.coins, () => { S.owned[arg] = true; }); }
+    else if (act === 'storm') spend(STORM.cost, () => { S.inv.storm = (S.inv.storm || 0) + 1; });
     else if (act === 'item') { const it = ITEMS.find(x => x.id === arg); spend(it.cost, () => { S.inv[arg] = (S.inv[arg] || 0) + 1; }); }
     else if (act === 'buySkin') { const sk = SKINS.find(x => x.id === arg); spend(sk.cost, () => { S.owned['skin_' + arg] = true; S.skin = arg; }); }
     else if (act === 'skin') { S.skin = arg; save(); applyCosmetics(); renderShop(); }

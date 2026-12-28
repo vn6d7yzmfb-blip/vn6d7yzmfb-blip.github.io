@@ -136,7 +136,7 @@
     if (l === 'zh') return /hant|-tw|-hk|-mo/.test(t) && !/hans/.test(t) ? 'zh-TW' : 'zh-CN';
     if (l === 'no' || l === 'nn' || l === 'nb') return 'nb';
     if (l === 'tl' || l === 'fil') return 'fil';   // v65: Filipino / Tagalog
-    return l !== 'vi' && I.LANGS.indexOf(l) >= 0 ? l : 'en';
+    return I.LANGS.indexOf(l) >= 0 ? l : 'en';
   };
   window.PYI18n = I;
 })();

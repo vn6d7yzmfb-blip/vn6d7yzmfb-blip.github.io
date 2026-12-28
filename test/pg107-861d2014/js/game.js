@@ -86,8 +86,13 @@
     opt = opt || {};
     // v57: in Voice mode, levels 1 and 2 have no pits (learn to walk and jump first); same layout seed otherwise
     const noPits = G.mode === 'voice' && !opt.endless && n <= 4 && LV.LEVELS[n];
+    // v66: Voice levels have far fewer pits than Tap (about a third, no island pairs) and none of the big ones
+    const fewPits = G.mode === 'voice' && !opt.endless && !noPits && LV.LEVELS[n] && !LV.LEVELS[n].bonus;
+    const vc = fewPits && LV.LEVELS[n], ch = vc && vc.chunks;
     const w = opt.endless ? LV.buildEndless(opt.endless)
       : noPits ? LV.build(n, Object.assign({}, LV.LEVELS[n], { seed: n * 7919 + 1301, chunks: Object.assign({}, LV.LEVELS[n].chunks, { pit: 0, bridge: 0, island: 0 }) }))
+      : fewPits ? LV.build(n, Object.assign({}, vc, { seed: n * 7919 + 1301, pit: [Math.min(vc.pit[0], 90), Math.min(vc.pit[1], 125)],
+          chunks: Object.assign({}, ch, { pit: (ch.pit || 0) * 0.3, bridge: (ch.bridge || 0) * 0.3, island: 0, flat: (ch.flat || 0) + 1 }) }))
       : LV.build(n);
     if (noPits) w.signs = (w.signs || []).filter(sg => sg.key !== 'sign_pit');
     if (G.X) G.X.layout(w, opt.endless ? 1000 + opt.endless : n, opt.endless);
@@ -132,6 +137,7 @@
       if (b.sword) p0.sword = true;
     }
     G.revived = 0;
+    G.stormLeft = stormCharges(n, w.cfg, opt.endless);   // v66 secret SIU STORM
     G.input.jumpQueued = 0; G.input.left = G.input.right = G.input.run = G.input.jump = G.input.down = false;
     G.cam.x = 0; G.t = 0; G.state = 'play';
     G.ambush = []; for (let i = 0; i < (w.cfg.ambush || 0); i++) G.ambush.push({ x: w.length * (0.38 + 0.3 * i), done: false });
@@ -300,7 +306,7 @@
   }
 
   /* ================= v63 secret moves (no tutorial: players find them) =================
-     JUMP ×3 quickly → super jump (very high and far) · SIU ×3 → fire breath · SIU ×4+ → long leap over a big pit.
+     JUMP ×3 quickly → super jump (very high and far, lands on solid ground) · SIU ×3+ → SIU STORM (v66, see siuStorm).
      Voice SIU counts too, with a longer window (shouting is slower than tapping). */
   const taps = { jump: [], siu: [] };
   /* Secret-move badge: each move found for the first time pops "SECRET MOVE n/9" (kept on this device).
@@ -335,16 +341,64 @@
   function superJump(p) {
     if (p.superUsed || !setPose(p, 0)) return;
     p.superUsed = true; discover('super'); p.vy = Math.min(p.vy, -P.jumpV * 1.5); p.onGround = false; p.coyote = 0;
-    p.leapT = 46; p.leapV = 8.2; p.leapDir = p.facing || 1;
+    p.leapDir = p.facing || 1;
+    { const t = Math.round(2 * P.jumpV * 1.5 / P.grav), x0 = cx(p), tx = safeLandX(x0, p.leapDir, 330);   // v66: always lands on solid ground
+      p.leapV = clamp(Math.abs(tx - x0) / t, 2.5, 11); p.leapT = Math.min(68, t); }
     Au.play('jump', 1.6); FX.puff(cx(p), p.y + p.h, 10, 'rgba(255,255,255,0.8)', 9); FX.text(cx(p), p.y - 16, 'SUPER!', '#1e6fe8', 20); G.haptic('medium');
   }
   function secretSiu(p) {
     if (p.dead) return;
-    if (p.ammo === 0 && !p.sword) return;   // bare-handed: Siu taps are punches (3 in a row = K.O.), not fire
-    const n = countTap('siu');
-    if (n === 2) whisper(p, '…SIU?', 'fire');
-    else if (n === 3) { fireBreath(p); if (G.secrets.includes('fire')) whisper(p, '…SIU?', 'leap'); }
-    else if (n >= 4) longLeap(p);
+    const bare = p.ammo === 0 && !p.sword;   // bare-handed: 3 Siu = K.O. punches, the 4th starts the storm
+    const need = bare ? 4 : 3, n = countTap('siu');
+    if (n === need - 1) whisper(p, '…SIU?', 'fire');
+    else if (n >= need) { if (siuStorm(p)) taps.siu.length = 0; else if (n === 3 && !bare) fireBreath(p); }
+  }
+  /* v66 SIU STORM (100% secret, limited): 3+ SIU in a row → Siu's weapon flies BOTH ways at once, and ~1.2 s later
+     an escape jump. Voice: very high and far, aimed so Siu lands on solid ground past the next pit (big ones too).
+     Tap: very high and straight up (no sideways push), so Siu dodges bullets and the pack around him.
+     Charges per level: none in the first easy levels of world 1-2, more at the end of each world and in later worlds;
+     extra ones bought with coins in the Shop (shown only to players who found the move). */
+  function stormCharges(n, cfg, endless) {
+    if (endless) return 1 + Math.min(2, Math.floor(endless / 4));
+    if (cfg.bonus) return 0;
+    const w = cfg.world || Math.ceil(n / 10), k = cfg.k || ((n - 1) % 10) + 1;
+    const c = (k <= 3 ? (w >= 3 ? 1 : 0) : k <= 7 ? 1 : 2) + (w >= 5 ? 1 : 0) + (w >= 9 ? 1 : 0);
+    return Math.min(4, c);
+  }
+  G.stormCharges = stormCharges;
+  function siuStorm(p) {
+    if (p.stormT > 0) return true;
+    if (!(G.stormLeft > 0) && !(G.useStormBank && G.useStormBank())) return false;
+    if (G.stormLeft > 0) G.stormLeft--;
+    p.stormT = 72; p.inv = Math.max(p.inv, 72 + 60); p.yellPose = 24; discover('fire');
+    for (const dir of [-1, 1]) {
+      if (p.sword) G.shots.push({ k: 'wave', x: cx(p) + dir * 10, y: p.y + 24, vx: dir * 9, vy: 0, life: 14, r: 34, hitSet: new Set(), hit: false, melee: true });
+      else if (p.ammo !== 0) for (const vy of [-0.7, 0.4]) G.shots.push({ k: 'star', x: cx(p) + dir * 14, y: p.y + 22, vx: dir * 11.5, vy, life: 90, r: 10, hit: false, rot: 0 });
+      else G.shots.push({ k: 'fire', x: cx(p) + dir * 18, y: p.y + 20, vx: dir * 8.5, vy: 0, life: 30, r: 18, hitSet: new Set(), hit: false, melee: true });
+    }
+    Au.play('fireball'); G.haptic('heavy'); FX.embers(cx(p), p.y + 20, 16);
+    FX.text(cx(p), p.y - 24, '🌪️ SIU! SIU! SIU!', '#6a1b9a', 22);
+    return true;
+  }
+  /** Where a leap that wants to go `want` px ahead can land on solid ground (past the next pit, never in one). */
+  function safeLandX(x0, dir, want) {
+    const pits = (G.world.pits || []).map(q => dir > 0 ? q : { x: 2 * x0 - (q.x + q.w), w: q.w });   // mirror for a leftward leap
+    let tx = x0 + want;
+    const pit = pits.filter(q => q.x + q.w > x0 + 10 && q.x < x0 + want + 220).sort((a, b) => a.x - b.x)[0];
+    if (pit) tx = Math.max(tx, pit.x + pit.w + 70);
+    for (let i = 0; i < 4; i++) { const q = pits.find(q => tx > q.x - 30 && tx < q.x + q.w + 50); if (!q) break; tx = q.x + q.w + 70; }
+    return dir > 0 ? Math.min(tx, G.world.length - 120) : Math.max(2 * x0 - tx, 60);
+  }
+  function stormJump(p) {
+    setPose(p, 0); p.rollT = 0;
+    p.vy = -P.jumpV * 1.75; p.onGround = false; p.coyote = 0; p.yellPose = 24; p.inv = Math.max(p.inv, 80);
+    const t = Math.round(2 * P.jumpV * 1.75 / P.grav);   // frames until Siu is back at the same height
+    if (G.mode === 'voice') {
+      const x0 = cx(p), tx = safeLandX(x0, 1, 300);
+      p.leapDir = 1; p.leapV = clamp((tx - x0) / t, 2.5, 11); p.leapT = Math.min(68, t);
+    } else { p.vx = 0; p.vertT = Math.round(t * 0.55); }   // Tap: straight up
+    discover('leap');
+    Au.play('jump', 1.7); FX.puff(cx(p), p.y + p.h, 14, 'rgba(255,255,255,0.85)', 11); FX.text(cx(p), p.y - 22, 'SIUUUU!', '#d71920', 26); G.haptic('heavy');
   }
   function fireBreath(p) {
     if (p.fireCd > 0) return;
@@ -353,13 +407,6 @@
     p.fireCd = 90; p.yellPose = 22; Au.play('fireball'); FX.embers(cx(p) + dir * 20, p.y + 20, 14); G.haptic('heavy');
     FX.text(cx(p), p.y - 22, '🔥 SIUUU!', '#ff7a00', 22);
   }
-  function longLeap(p) {
-    if (p.leapUsed || !setPose(p, 0)) return;
-    p.leapUsed = true; discover('leap'); p.leapDir = p.facing || 1; p.leapT = 80; p.leapV = 10.5;
-    p.vy = Math.min(p.vy, -P.jumpV * 1.28); p.onGround = false; p.coyote = 0; p.yellPose = 24;
-    Au.play('jump', 1.4); FX.puff(cx(p), p.y + p.h, 12, 'rgba(255,255,255,0.8)', 10); FX.text(cx(p), p.y - 22, 'SIUUUU!', '#d71920', 24); G.haptic('heavy');
-  }
-
   /* ---- v63 secret stances (Commandos-style): no button, no tutorial ----
      Down / S / swipe down → CROUCH (lower, slower; can creep under low ledges; tucked against a wall or under a
      ledge, demons lose sight of Panda). Keep holding ~0.6 s while still → PRONE (flat: level shots fly over,
@@ -837,6 +884,8 @@
     if (p.fireCd > 0) p.fireCd--; if (p.nutCd > 0) p.nutCd--; if (p.exposedT > 0) p.exposedT--; if (p.swapT > 0) p.swapT--;
     smokeOrb(p);
     if (p.cloakT > 0 && --p.cloakT === 0) { FX.puff(cx(p), cy(p), 10, 'rgba(90,90,90,0.5)', 9); Au.play('invisible', false); }
+    if (p.stormT > 0 && --p.stormT === 0 && !p.dead) stormJump(p);
+    if (p.vertT > 0) { p.vertT--; p.vx = 0; }
     if (p.leapT > 0) { p.leapT--; p.vx = p.leapDir * p.leapV; p.facing = p.leapDir; if (p.onGround && p.vy >= 0 && p.leapT < 70) p.leapT = 0; }
     else if (p.onGround) { p.superUsed = false; p.leapUsed = false; }
     posture(p, inp);
